@@ -1,69 +1,80 @@
-/* The Hatke — "Find your watch strap" page (v2, Dec 2026).
+/* The Hatke — watch strap finder (v3, 14 Dec 2026).
    Lives on Shopify Files; mounted by /pages/straps with <div id="hatke-straps-root"></div>.
-   Data: the store's own /collections/watch-straps/products.json (no Railway, no
-   third-party host). Products are tagged:
+   Data: the store's own /collections/watch-straps/products.json. Products are tagged
      strap-fit:apple | 19mm | 20mm | 22mm | mi-band | fitbit-air | redmi-watch-move
      strap-style:<style>   (optional; derived from the title when missing)
    Apple straps carry Size variants "38/40/41mm" and "42/44/45/46/49mm".
-   ?straps_preview=1 loads a snapshot file instead (for review before go-live). */
+   Order = popularity: the collection's own order when window.HK_STRAPS_RANKED is true,
+   or the "sold" numbers in the preview snapshot (?straps_preview=1 + window.HK_STRAPS_PREVIEW).
+   Add to cart posts to /cart/add.js and opens the store's own cart drawer (HKCart). */
 (function () {
   var COLL = "watch-straps";
   var PREVIEW_URL = window.HK_STRAPS_PREVIEW || "";
-  var APPLE = [
-    { key: "42/44/45/46/49mm", label: "Bigger watch", sub: "46mm, 45mm, 44mm, Ultra 49mm — and 42mm on Series 1–3",
-      series: ["Ultra, Ultra 2, Ultra 3 (49mm)", "Series 10, 11 (46mm)", "Series 7, 8, 9 (45mm)", "SE, Series 4, 5, 6 (44mm)", "Series 1, 2, 3 (42mm)"] },
-    { key: "38/40/41mm", label: "Smaller watch", sub: "42mm on Series 10/11, 41mm, 40mm, 38mm",
-      series: ["Series 10, 11 (42mm)", "Series 7, 8, 9 (41mm)", "SE, Series 4, 5, 6 (40mm)", "Series 1, 2, 3 (38mm)"] }
+  var PREVIEW = !!PREVIEW_URL && /[?&]straps_preview=1/.test(location.search);
+  var BIG = "42/44/45/46/49mm", SMALL = "38/40/41mm";
+  var SIZES = [38, 40, 41, 42, 44, 45, 46, 49];
+  var GROUP = { 38: SMALL, 40: SMALL, 41: SMALL, 44: BIG, 45: BIG, 46: BIG, 49: BIG };
+  // 42mm is two different watches: Series 1-3 take the bigger strap, Series 10/11 the smaller.
+  var SERIES = [
+    { n: "Ultra, Ultra 2, Ultra 3", s: [[49, BIG]] },
+    { n: "Series 10, 11", s: [[42, SMALL], [46, BIG]] },
+    { n: "Series 7, 8, 9", s: [[41, SMALL], [45, BIG]] },
+    { n: "SE, Series 4, 5, 6", s: [[40, SMALL], [44, BIG]] },
+    { n: "Series 1, 2, 3", s: [[38, SMALL], [42, BIG]] }
   ];
-  var MODELS = [
-    { fit: "fitbit-air", label: "Google Fitbit Air", sub: "Nylon, metal lock, silicone" },
-    { fit: "redmi-watch-move", label: "Redmi Watch Move", sub: "Silicone with buckle" },
-    { fit: "mi-band", label: "Mi Band 5 / 6", sub: "Silicone" }
-  ];
+  var MODELS = { "fitbit-air": "Google Fitbit Air", "redmi-watch-move": "Redmi Watch Move", "mi-band": "Mi Band 5 / 6" };
+  var MODEL_KEYS = { "fitbit-air": "google fitbit air", "redmi-watch-move": "xiaomi redmi watch move", "mi-band": "xiaomi mi band 5 6 miband" };
   var WIDTHS = ["19mm", "20mm", "22mm"];
   // Watch -> strap width. Only widths we have verified; anything else: measure.
   var LUGS = [
-    { n: "Samsung Galaxy Watch 4 / 5 / 6 / 7 / FE", w: "20mm" },
-    { n: "Samsung Galaxy Watch 5 Pro", w: "20mm" },
-    { n: "Samsung Galaxy Watch 3 (41mm)", w: "20mm" },
-    { n: "Samsung Galaxy Watch 3 (45mm)", w: "22mm" },
-    { n: "Samsung Galaxy Watch Active / Active 2", w: "20mm" },
-    { n: "Samsung Gear S3", w: "22mm" },
-    { n: "Amazfit GTS / GTS 2 / 3 / 4 / Mini", w: "20mm" },
-    { n: "Amazfit Bip U / Bip 3 / Active", w: "20mm" },
-    { n: "Amazfit GTR 47mm / GTR 2 / 3 / 4", w: "22mm" },
-    { n: "Amazfit Bip 5 / Balance", w: "22mm" }
+    { b: "Samsung", n: "Galaxy Watch 4 / 5 / 6 / 7 / FE", w: "20mm" },
+    { b: "Samsung", n: "Galaxy Watch 5 Pro", w: "20mm" },
+    { b: "Samsung", n: "Galaxy Watch 3 (41mm)", w: "20mm" },
+    { b: "Samsung", n: "Galaxy Watch 3 (45mm)", w: "22mm" },
+    { b: "Samsung", n: "Galaxy Watch Active / Active 2", w: "20mm" },
+    { b: "Samsung", n: "Gear S3", w: "22mm" },
+    { b: "Amazfit", n: "GTS / GTS 2 / 3 / 4 / Mini", w: "20mm" },
+    { b: "Amazfit", n: "Bip U / Bip 3 / Active", w: "20mm" },
+    { b: "Amazfit", n: "GTR 47mm / GTR 2 / 3 / 4", w: "22mm" },
+    { b: "Amazfit", n: "Bip 5 / Balance", w: "22mm" }
   ];
-  var FIT_LABEL = { apple: "Apple Watch", "19mm": "19mm straps", "20mm": "20mm straps", "22mm": "22mm straps", "mi-band": "Mi Band 5 / 6", "fitbit-air": "Google Fitbit Air", "redmi-watch-move": "Redmi Watch Move" };
+  var STOP = { strap: 1, straps: 1, band: 1, bands: 1, belt: 1, "for": 1, the: 1, my: 1, watch: 1, smart: 1, smartwatch: 1 };
 
-  var DATA = [], state = { fit: null, size: null, style: null };
+  var DATA = [], RANKED = false, HAS_SOLD = false, IDX = [], host, state = blank();
+  function blank() { return { fit: null, size: null, mm: null, w: null, style: null, sort: null }; }
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function money(n) { return "₹" + Math.round(Number(n)); }
   function tc(s) { return String(s).replace(/-/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function iu(src, w) { return src + (src.indexOf("?") > -1 ? "&" : "?") + "width=" + w; }
+  function track(name, p) { try { if (typeof window.gtag === "function") window.gtag("event", name, p || {}); } catch (e) {} }
 
+  // ---------- data ----------
   function styleOf(title, tags) {
-    for (var i = 0; i < tags.length; i++) if (tags[i].indexOf("strap-style:") === 0) return tags[i].slice(12);
+    for (var i = 0; i < tags.length; i++) if (tags[i].indexOf("strap-style:") === 0) return tags[i].slice(12).replace(/-+$/, "");
     var t = title.toLowerCase();
     var known = ["magnetic clasp", "braided solo loop", "ocean loop", "stainless steel chain", "hard metal lock", "lining silicone", "dotted silicone", "steel buckle", "nylon", "chain", "silicone"];
     for (var j = 0; j < known.length; j++) if (t.indexOf(known[j]) > -1) return known[j].replace(/ /g, "-");
     return "other";
   }
-  function norm(p) {
+  function norm(p, i) {
     var tags = (typeof p.tags === "string" ? p.tags.split(/,\s*/) : p.tags || []);
     var fit = null;
     tags.forEach(function (t) { if (t.indexOf("strap-fit:") === 0) fit = t.slice(10); });
     if (!fit) return null;
     return {
-      h: p.handle, t: p.title.replace(/ for (Apple Watch|Smart Watch \(\d+mm\)|Mi Band \d?|Google Fitbit Air|Redmi Watch Move)$/i, "").replace(/ For (Google Fitbit Air|Redmi Watch Move)$/i, ""),
-      full: p.title, fit: fit, style: styleOf(p.title, tags),
+      h: p.handle, idx: i, fit: fit, full: p.title, style: styleOf(p.title, tags), sold: Number(p.sold) || 0,
+      t: p.title.replace(/ for (Apple Watch|Smart Watch \(\d+mm\)|Mi Band \d?|Google Fitbit Air|Redmi Watch Move)$/i, ""),
       img: p.images && p.images[0] ? (p.images[0].src || p.images[0]) : "",
-      v: (p.variants || []).map(function (v) { return { id: v.id, size: v.option1 || v.title, price: v.price, cmp: v.compare_at_price, ok: v.available !== false }; })
+      v: (p.variants || []).map(function (v) {
+        return { id: v.id, size: v.option1 || v.title, price: Number(v.price) || 0, cmp: Number(v.compare_at_price) || 0, ok: v.available !== false, sold: v.sold == null ? null : Number(v.sold) || 0 };
+      })
     };
   }
   function load() {
-    if (PREVIEW_URL && /straps_preview=1/.test(location.search)) {
-      return fetch(PREVIEW_URL, { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { return j.products; });
+    if (PREVIEW) {
+      return fetch(PREVIEW_URL, { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { return { products: j.products || [], ranked: !!j.ranked }; });
     }
     var all = [];
     function page(n) {
@@ -71,148 +82,398 @@
         if (!r.ok) throw new Error("http " + r.status); return r.json();
       }).then(function (j) {
         all = all.concat(j.products || []);
-        return (j.products || []).length === 250 && n < 4 ? page(n + 1) : all;
+        return (j.products || []).length === 250 && n < 4 ? page(n + 1) : { products: all, ranked: window.HK_STRAPS_RANKED === true };
       });
     }
     return page(1);
   }
-
-  function variantFor(p, size) { if (!size || p.fit !== "apple") return p.v[0]; for (var i = 0; i < p.v.length; i++) if (p.v[i].size === size) return p.v[i]; return null; }
-  function list() {
-    return DATA.filter(function (p) {
-      if (p.fit !== state.fit) return false;
-      var v = variantFor(p, state.size);
-      return v && v.ok;
-    });
+  var CK = "hk_straps3";
+  function cached() {
+    if (PREVIEW) return null;
+    try { var c = JSON.parse(sessionStorage.getItem(CK) || "null"); if (c && Date.now() - c.t < 3e5 && c.d && c.d.length) return c; } catch (e) {}
+    return null;
   }
-  function count(fit, size) { var s = state; var keep = { fit: s.fit, size: s.size }; s.fit = fit; s.size = size; var n = list().length; s.fit = keep.fit; s.size = keep.size; return n; }
-  function stylesOf(l) { var seen = {}, out = []; l.forEach(function (p) { if (!seen[p.style]) { seen[p.style] = 1; out.push(p.style); } }); return out; }
 
-  // ---- history: each step is a hash so the phone back button walks back ----
-  function toHash(s) { if (!s.fit) return ""; var p = ["fit=" + encodeURIComponent(s.fit)]; if (s.size) p.push("size=" + encodeURIComponent(s.size)); if (s.style) p.push("style=" + encodeURIComponent(s.style)); return "#" + p.join("&"); }
-  function fromHash() {
-    var o = { fit: null, size: null, style: null }, h = (location.hash || "").replace(/^#/, "");
-    h.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) { var k = kv.slice(0, i); if (k in o) o[k] = decodeURIComponent(kv.slice(i + 1)); } });
+  function vFor(p, size) {
+    var i;
+    if (p.fit === "apple" && size) { for (i = 0; i < p.v.length; i++) if (p.v[i].size === size) return p.v[i]; return null; }
+    for (i = 0; i < p.v.length; i++) if (p.v[i].ok) return p.v[i];
+    return p.v[0] || null;
+  }
+  function rk(p, size) { var v = vFor(p, size); return v && v.sold != null ? v.sold : p.sold; }
+  function listFor(fit, size) {
+    var l = DATA.filter(function (p) { if (p.fit !== fit) return false; var v = vFor(p, size); return !!(v && v.ok); });
+    return l.sort(function (a, b) { return (rk(b, size) - rk(a, size)) || (a.idx - b.idx); });
+  }
+  function stylesOf(l) {
+    var seen = {}, out = [];
+    l.forEach(function (p) { if (seen[p.style] == null) { seen[p.style] = out.length; out.push({ s: p.style, n: 0 }); } out[seen[p.style]].n++; });
+    return out;
+  }
+  function watchName(s) {
+    if (s.fit === "apple") return "Apple Watch" + (s.mm ? " " + s.mm + "mm" : s.size === BIG ? ", bigger sizes" : s.size === SMALL ? ", smaller sizes" : "");
+    if (MODELS[s.fit]) return MODELS[s.fit];
+    if (s.w != null && LUGS[s.w]) return LUGS[s.w].b + " " + LUGS[s.w].n;
+    return s.fit + " strap width";
+  }
+  function isResults(s) { return !!s.fit && s.fit !== "samsung" && s.fit !== "other" && (s.fit !== "apple" || !!s.size); }
+
+  // ---------- state: each step is a hash so the phone back button walks back ----------
+  function clean(o) {
+    var fits = { apple: 1, samsung: 1, other: 1 };
+    Object.keys(MODELS).forEach(function (k) { fits[k] = 1; });
+    WIDTHS.forEach(function (k) { fits[k] = 1; });
+    if (!o || !fits[o.fit]) return blank();
+    if (o.fit !== "apple" || (o.size !== BIG && o.size !== SMALL)) { o.size = null; o.mm = null; }
+    else o.mm = /^\d\d$/.test(String(o.mm || "")) ? String(o.mm) : null;
+    o.w = o.w != null && o.w !== "" && LUGS[+o.w] && LUGS[+o.w].w === o.fit ? +o.w : null;
+    if (o.sort !== "low" && o.sort !== "high") o.sort = null;
+    o.style = o.style || null;
     return o;
   }
-  function nav(patch) { Object.keys(patch).forEach(function (k) { state[k] = patch[k]; }); try { history.pushState(null, "", toHash(state) || location.pathname + location.search); } catch (e) {} render(); window.scrollTo(0, Math.max(0, $("hs").offsetTop - 70)); }
-
-  var CSS = "#hs{--ink:#111;--muted:#6b6b6b;--line:#e8e8e8;--acc:#d93025;--soft:#fff4f2;font-family:Montserrat,system-ui,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}" +
-    "#hs *{box-sizing:border-box;margin:0;padding:0}#hs .wrap{max-width:1100px;margin:0 auto;padding:4px 12px 28px}" +
-    "#hs h1{font:600 clamp(22px,6vw,30px)/1.2 Poppins,system-ui,sans-serif;text-align:center;margin:6px 0 4px}" +
-    "#hs .intro{text-align:center;color:var(--muted);font-size:12.5px;font-weight:500;margin-bottom:14px}" +
-    "#hs .crumb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px}" +
-    "#hs .crumb button{border:0;background:#f3f3f3;border-radius:999px;padding:7px 12px;font:700 12px Montserrat,sans-serif;color:var(--ink);cursor:pointer}" +
-    "#hs .crumb .cur{background:var(--ink);color:#fff}" +
-    "#hs h2{font:600 16px Poppins,sans-serif;text-align:center;margin:4px 0 12px}" +
-    "#hs .pick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:620px;margin:0 auto 18px}" +
-    "#hs .opt{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:16px 12px;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:4px;color:var(--ink)}" +
-    "#hs .opt .l{font:600 16px Poppins,sans-serif}#hs .opt .s{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.4}" +
-    "#hs .opt .n{margin-top:4px;font-size:12px;font-weight:700;color:var(--acc)}" +
-    "#hs .opt.big{border-color:var(--ink)}#hs .opt:active{transform:scale(.99)}@media(hover:hover){#hs .opt:hover{border-color:var(--ink)}}" +
-    "#hs .srs{margin-top:6px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px}#hs .sr{font-size:11.5px;font-weight:600}" +
-    "#hs .lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin:6px 0 8px}" +
-    "#hs .pick.w3{grid-template-columns:repeat(3,1fr)}#hs .pick.w3 .opt{text-align:center;align-items:center}" +
-    "#hs .lugs{max-width:620px;margin:0 auto 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}" +
-    "#hs .lugs button{display:flex;justify-content:space-between;width:100%;background:#fff;border:0;border-bottom:1px solid var(--line);padding:11px 12px;font:600 13px Montserrat,sans-serif;cursor:pointer;color:var(--ink);text-align:left}" +
-    "#hs .lugs button:last-child{border-bottom:0}#hs .lugs b{color:var(--acc)}" +
-    "#hs .hint{text-align:center;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.5;margin:4px auto 14px;max-width:520px}" +
-    "#hs .chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;margin-bottom:6px;scrollbar-width:none}#hs .chips::-webkit-scrollbar{display:none}" +
-    "#hs .chip{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:#fff;padding:7px 13px;font:700 12px Montserrat,sans-serif;cursor:pointer;color:var(--ink)}#hs .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}" +
-    "#hs .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:620px){#hs .grid{grid-template-columns:repeat(3,1fr)}}@media(min-width:960px){#hs .grid{grid-template-columns:repeat(4,1fr)}}" +
-    "#hs .p{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:var(--ink);text-decoration:none;display:flex;flex-direction:column}" +
-    "#hs .p .im{position:relative;display:block;width:100%;padding-top:100%;background:#f6f6f6;overflow:hidden}#hs .p .im img{position:absolute;top:0;left:0;width:100%!important;height:100%!important;object-fit:cover;display:block;max-width:none}" +
-    "#hs .p .b{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px}#hs .p .t{font:500 13px/1.3 Poppins,sans-serif}" +
-    "#hs .p .pr{font-size:14px;font-weight:800}#hs .p .pr s{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:5px}" +
-    "#hs .p .fit{font-size:10.5px;font-weight:700;color:#0b7d59}" +
-    "#hs .note{border:1px dashed #cfcfcf;border-radius:12px;padding:22px 16px;text-align:center;color:var(--muted);font-size:13px;font-weight:500;line-height:1.6}" +
-    "#hs .spin{width:24px;height:24px;border:3px solid #e5e5e5;border-top-color:#111;border-radius:50%;margin:0 auto 8px;animation:hsspin .8s linear infinite}@keyframes hsspin{to{transform:rotate(360deg)}}" +
-    "#hs .pv{background:#fff8d6;border:1px solid #e9cf55;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;text-align:center;margin-bottom:10px}";
-
-  function crumb() {
-    if (!state.fit) return "";
-    var b = '<div class="crumb"><button data-go="root">← All watches</button>';
-    var fitLabel = state.fit === "other" ? "Other watches" : FIT_LABEL[state.fit] || state.fit;
-    if (state.fit === "apple" && state.size) {
-      var m = APPLE.filter(function (a) { return a.key === state.size; })[0];
-      b += '<button data-go="apple">Apple Watch</button><button class="cur">' + esc(m ? m.label : state.size) + "</button>";
-    } else b += '<button class="cur">' + esc(fitLabel) + "</button>";
-    return b + "</div>";
+  function toHash(s) {
+    if (!s.fit) return "";
+    var p = [];
+    ["fit", "size", "mm", "w", "style", "sort"].forEach(function (k) { if (s[k] != null && s[k] !== "") p.push(k + "=" + encodeURIComponent(s[k])); });
+    return "#" + p.join("&");
   }
+  function fromHash() {
+    var o = blank(), h = (location.hash || "").replace(/^#/, "");
+    h.split("&").forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i > 0) { var k = kv.slice(0, i); if (k in o) { try { o[k] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} } }
+    });
+    return clean(o);
+  }
+  function offset() {
+    var h = document.querySelector(".header-bar");
+    if (h && getComputedStyle(h).position === "fixed") { var b = h.getBoundingClientRect().bottom; if (b > 0 && b < 200) return Math.round(b); }
+    return 0;
+  }
+  function yOf(el) { return el.getBoundingClientRect().top + window.scrollY - offset(); }
+  function go(patch, soft) {
+    Object.keys(patch).forEach(function (k) { state[k] = patch[k]; });
+    try { history[soft ? "replaceState" : "pushState"](null, "", toHash(state) || (location.pathname + location.search)); } catch (e) {}
+    render();
+    if (!soft) window.scrollTo(0, Math.max(0, yOf(host) - 4));
+    else { var t = $("hsTop"); if (t) { var y = yOf(t); if (window.scrollY > y) window.scrollTo(0, Math.max(0, y)); } }
+  }
+  function saved() {
+    try { var s = clean(JSON.parse(localStorage.getItem("hk_watch") || "null")); return isResults(s) ? s : null; } catch (e) { return null; }
+  }
+  function remember() {
+    try { localStorage.setItem("hk_watch", JSON.stringify({ fit: state.fit, size: state.size, mm: state.mm, w: state.w })); } catch (e) {}
+  }
+
+  // ---------- watch search ----------
+  function toks(s) { return String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); }
+  function buildIndex() {
+    IDX = [];
+    function push(t, m, k, goTo) { var n = isResults(goTo) ? listFor(goTo.fit, goTo.size).length : 1; if (n) IDX.push({ t: t, m: m, kt: toks(k), go: goTo, n: isResults(goTo) ? n : 0 }); }
+    if (listFor("apple", null).length) push("Apple Watch", "Pick your size", "apple iwatch", { fit: "apple" });
+    SERIES.forEach(function (s) { s.s.forEach(function (x) { push("Apple Watch " + s.n, x[0] + "mm", "apple iwatch " + s.n + " " + x[0] + " " + x[0] + "mm", { fit: "apple", size: x[1], mm: String(x[0]) }); }); });
+    Object.keys(MODELS).forEach(function (k) { push(MODELS[k], "", MODEL_KEYS[k], { fit: k }); });
+    LUGS.forEach(function (l, i) { push(l.b + " " + l.n, l.w, l.b + " " + l.n + " " + l.w, { fit: l.w, w: i }); });
+    WIDTHS.forEach(function (w) { push(w + " strap width", "", w + " " + parseInt(w, 10) + " width lug", { fit: w }); });
+  }
+  function search(q) {
+    var qt = toks(q).filter(function (t) { return !STOP[t]; });
+    if (!qt.length) return null;
+    var out = [];
+    IDX.forEach(function (e, pos) {
+      var score = 0, numOk = true, alphaN = 0, alphaHit = 0;
+      qt.forEach(function (t) {
+        var isNum = /^\d+(mm)?$/.test(t), hit;
+        if (isNum) { var n = t.replace(/mm$/, ""); hit = e.kt.indexOf(n) > -1 || e.kt.indexOf(n + "mm") > -1; if (!hit) numOk = false; }
+        else { alphaN++; hit = e.kt.some(function (h) { return t.length < 3 ? h === t : h.indexOf(t) === 0; }); if (hit) alphaHit++; }
+        if (hit) score++;
+      });
+      if (numOk && score > 0 && (alphaN === 0 || alphaHit > 0)) out.push({ e: e, s: score, pos: pos });
+    });
+    out.sort(function (a, b) { return (b.s - a.s) || (a.pos - b.pos); });
+    return out.slice(0, 6).map(function (x) { return x.e; });
+  }
+  function attrs(g) {
+    return ' data-fit="' + esc(g.fit) + '"' + (g.size ? ' data-size="' + esc(g.size) + '"' : "") + (g.mm ? ' data-mm="' + esc(g.mm) + '"' : "") + (g.w != null ? ' data-w="' + g.w + '"' : "");
+  }
+  function suggest(q) {
+    var box = $("hsSug"); if (!box) return;
+    var r = search(q);
+    if (r === null) { box.innerHTML = ""; return; }
+    if (!r.length) {
+      box.innerHTML = '<div class="sug"><p>We don’t have “' + esc(q.trim().slice(0, 40)) + '” on our list yet. If you know its strap width, <button class="lnk" data-fit="other">pick by width</button>.</p></div>';
+      return;
+    }
+    box.innerHTML = '<div class="sug">' + r.map(function (e) {
+      return "<button" + attrs(e.go) + "><span>" + esc(e.t) + (e.m ? " <i>" + esc(e.m) + "</i>" : "") + "</span><small>" + (e.n ? plural(e.n, "strap", "straps") : "") + "</small></button>";
+    }).join("") + "</div>";
+  }
+
+  // ---------- screens ----------
+  var ICO_SEARCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
+  var ICO_BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var ICO_TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var PERKS = '<ul class="perks"><li>Free delivery</li><li>Cash on delivery</li><li>10% off on prepaid</li></ul>';
+  function back() { return '<button class="back" data-root="1">' + ICO_BACK + "All watches</button>"; }
+  function thumb(p, w) { return p && p.img ? '<img src="' + esc(iu(p.img, w)) + '" alt="" width="' + w + '" height="' + w + '" loading="eager" decoding="async">' : ""; }
+
+  function card(p, i, size, o) {
+    var v = o.v || vFor(p, size); if (!v) return "";
+    var href = "/products/" + p.h + "?variant=" + v.id;
+    var off = v.cmp > v.price ? Math.round((1 - v.price / v.cmp) * 100) : 0;
+    var img = p.img ? '<img src="' + esc(iu(p.img, 360)) + '" srcset="' + esc(iu(p.img, 360)) + " 360w, " + esc(iu(p.img, 600)) + ' 600w" sizes="(min-width:960px) 260px, (min-width:620px) 31vw, 46vw" alt="" width="360" height="360" loading="' + (i < 4 ? "eager" : "lazy") + '" decoding="async">' : "";
+    return '<div class="p"><a class="im" href="' + esc(href) + '" tabindex="-1" aria-hidden="true">' + img + (o.best ? '<span class="bdg">Bestseller</span>' : "") + "</a>" +
+      '<div class="b"><a class="t" href="' + esc(href) + '">' + esc(p.t) + "</a>" + (o.forTxt ? '<span class="for">' + esc(o.forTxt) + "</span>" : "") +
+      '<div class="pr">' + money(v.price) + (off ? "<s>" + money(v.cmp) + "</s><em>" + off + "% off</em>" : "") + "</div>" +
+      (o.add ? '<button class="add" data-add="' + v.id + '" data-price="' + v.price + '" aria-label="Add ' + esc(p.t) + ' to cart">Add to cart</button>' : "") + "</div></div>";
+  }
+
   function root() {
-    return '<h2>Which watch do you have?</h2><div class="pick">' +
-      '<button class="opt big" data-fit="apple"><span class="l">Apple Watch</span><span class="s">Every series, SE and Ultra</span><span class="n">' + (count("apple", APPLE[0].key) + count("apple", APPLE[1].key) ? "Pick size ›" : "") + "</span></button>" +
-      '<button class="opt big" data-fit="other"><span class="l">Other watch</span><span class="s">Fitbit Air, Samsung, Redmi, Mi Band…</span><span class="n">Find yours ›</span></button></div>';
+    var h = '<h1>Watch straps</h1><p class="sub">Tell us your watch and we show only the straps that fit it.</p>' +
+      '<label class="srch">' + ICO_SEARCH + '<input id="hsQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search your watch, like Galaxy Watch 6" aria-label="Search your watch"></label><div id="hsSug" aria-live="polite"></div>';
+    var s = saved();
+    if (s) {
+      var sn = listFor(s.fit, s.size).length;
+      if (sn) h += '<button class="saved"' + attrs(s) + '><span><small>Your watch</small><b>' + esc(watchName(s)) + '</b></span><span class="go">See ' + plural(sn, "strap", "straps") + "</span></button>";
+    }
+    var apple = listFor("apple", null), fb = listFor("fitbit-air", null), w20 = listFor("20mm", null), w22 = listFor("22mm", null), w19 = listFor("19mm", null);
+    var tiles = "";
+    function lead(fit, label, sub, l) {
+      if (!l.length) return;
+      tiles += '<button class="tile lead" data-fit="' + fit + '"><span class="ph">' + thumb(l[0], 600) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + '</span><span class="tn">' + plural(l.length, "strap", "straps") + "</span></span></button>";
+    }
+    function small(fit, label, sub, pic, show) {
+      if (!show) return;
+      tiles += '<button class="tile" data-fit="' + fit + '"><span class="ph">' + thumb(pic, 160) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + "</span></span></button>";
+    }
+    lead("apple", "Apple Watch", "Series 1 to 11, SE and Ultra", apple);
+    lead("fitbit-air", "Google Fitbit Air", stylesOf(fb).slice(0, 3).map(function (x) { return tc(x.s); }).join(", "), fb);
+    small("samsung", "Samsung Galaxy Watch", "Watch 4 to 7, FE, Active", w20[0] || w22[0], w20.length || w22.length);
+    var rm = listFor("redmi-watch-move", null), mi = listFor("mi-band", null);
+    small("redmi-watch-move", "Redmi Watch Move", plural(rm.length, "strap", "straps"), rm[0], rm.length);
+    small("mi-band", "Mi Band 5 / 6", plural(mi.length, "strap", "straps"), mi[0], mi.length);
+    small("other", "Amazfit and other watches", "Pick by strap width", w22[0] || w20[0] || w19[0], w19.length || w20.length || w22.length);
+    h += "<h2>Pick your watch</h2><div class=\"tiles\">" + tiles + "</div>";
+    if (RANKED) {
+      var top = DATA.filter(function (p) { return p.v.some(function (v) { return v.ok; }) && (!HAS_SOLD || p.sold > 0); })
+        .sort(function (a, b) { return (b.sold - a.sold) || (a.idx - b.idx); }).slice(0, 8);
+      if (top.length > 3) {
+        h += '<h2>Bestsellers</h2><div class="rail">' + top.map(function (p, i) {
+          var best = null;
+          p.v.forEach(function (v) { if (v.ok && (!best || (v.sold || 0) > (best.sold || 0))) best = v; });
+          var f = p.fit === "apple" ? "For Apple Watch" : MODELS[p.fit] ? "For " + MODELS[p.fit] : "For " + p.fit + " watches";
+          return card(p, i, null, { v: best, forTxt: f });
+        }).join("") + "</div>";
+      }
+    }
+    return h + PERKS;
   }
-  function appleSize() {
-    return '<h2>Which Apple Watch size?</h2><div class="pick">' + APPLE.map(function (a) {
-      return '<button class="opt" data-size="' + esc(a.key) + '"><span class="l">' + esc(a.label) + '</span><span class="s">' + esc(a.sub) + '</span><span class="srs">' +
-        a.series.map(function (x) { return '<span class="sr">' + esc(x) + "</span>"; }).join("") + '</span><span class="n">' + count("apple", a.key) + " straps ›</span></button>";
-    }).join("") + '</div><p class="hint">Not sure? The size is printed on the back of your watch. Any strap in your group fits every series listed in it.</p>';
+  function apple() {
+    var h = back() + '<h2 class="q">What size is your Apple Watch?</h2><p class="hint">Turn the watch over. The size is engraved on the back, like 45MM.</p><div class="mm">';
+    SIZES.forEach(function (mm) {
+      h += mm === 42 ? '<button data-ask="1" aria-controls="hsAsk" aria-expanded="false"><b>42</b><i>mm</i></button>'
+        : '<button data-fit="apple" data-size="' + GROUP[mm] + '" data-mm="' + mm + '"><b>' + mm + "</b><i>" + (mm === 49 ? "mm Ultra" : "mm") + "</i></button>";
+    });
+    h += '</div><div class="ask" id="hsAsk" hidden><p>Which 42mm watch is it?</p><div><button data-fit="apple" data-size="' + SMALL + '" data-mm="42">Series 10 or 11</button><button data-fit="apple" data-size="' + BIG + '" data-mm="42">Series 1, 2 or 3</button></div></div>';
+    h += '<h2>Or pick your model</h2><div class="rows">' + SERIES.map(function (s) {
+      return '<div class="row"><span>' + esc(s.n) + "</span>" + s.s.map(function (x) {
+        return '<button class="sz" data-fit="apple" data-size="' + x[1] + '" data-mm="' + x[0] + '" aria-label="' + esc(s.n) + " " + x[0] + 'mm">' + x[0] + "mm</button>";
+      }).join("") + "</div>";
+    }).join("") + "</div>";
+    return h;
   }
-  function other() {
-    var models = MODELS.filter(function (m) { return count(m.fit, null); }).map(function (m) {
-      return '<button class="opt" data-fit="' + m.fit + '"><span class="l">' + esc(m.label) + '</span><span class="s">' + esc(m.sub) + '</span><span class="n">' + count(m.fit, null) + " straps ›</span></button>";
+  function lugRows(filter) {
+    return LUGS.map(function (l, i) {
+      if (filter && l.b !== filter) return "";
+      if (!listFor(l.w, null).length) return "";
+      return '<button class="row" data-fit="' + l.w + '" data-w="' + i + '"><span>' + esc((filter ? "" : l.b + " ") + l.n) + "</span><em>" + l.w + "</em></button>";
     }).join("");
-    var widths = WIDTHS.filter(function (w) { return count(w, null); }).map(function (w) {
-      return '<button class="opt" data-fit="' + w + '"><span class="l">' + w + '</span><span class="n">' + count(w, null) + " straps ›</span></button>";
-    }).join("");
-    var lugs = LUGS.filter(function (l) { return count(l.w, null); }).map(function (l) {
-      return '<button data-fit="' + l.w + '"><span>' + esc(l.n) + "</span><b>" + l.w + " ›</b></button>";
-    }).join("");
-    return '<h2>Pick your watch</h2><div class="pick">' + models + "</div>" +
-      '<div class="lab">Or by strap width</div><div class="pick w3">' + widths + "</div>" +
-      (lugs ? '<div class="lab">Popular watches and their width</div><div class="lugs">' + lugs + "</div>" : "") +
-      '<p class="hint">Width = the gap where the strap meets the watch, in mm. It is often printed on the inside of your current strap.</p>';
   }
-  function card(p) {
-    var v = variantFor(p, state.size);
-    var href = "/products/" + p.h + (p.fit === "apple" && v ? "?variant=" + v.id : "");
-    var cmp = v.cmp && Number(v.cmp) > Number(v.price) ? "<s>" + money(v.cmp) + "</s>" : "";
-    var fitTxt = p.fit === "apple" ? "Fits " + (state.size === APPLE[0].key ? "bigger" : "smaller") + " Apple Watch" : "Fits " + (FIT_LABEL[p.fit] || p.fit).replace(/ straps$/, "");
-    var img = p.img ? '<img src="' + esc(p.img.replace(/(\.\w+)(\?|$)/, "_400x$1$2")) + '" alt="' + esc(p.full) + '" loading="lazy" width="400" height="400">' : "";
-    return '<a class="p" href="' + esc(href) + '"><span class="im">' + img + '</span><span class="b"><span class="t">' + esc(p.t) + '</span><span class="pr">' + money(v.price) + cmp + '</span><span class="fit">✓ ' + esc(fitTxt) + "</span></span></a>";
+  function brand() {
+    return back() + '<h2 class="q">Which Galaxy Watch do you have?</h2><div class="rows">' + lugRows("Samsung") + "</div>" +
+      '<p class="hint after">Not on this list? Measure the gap where the strap joins the watch, then <button class="lnk" data-fit="other">pick by strap width</button>.</p>';
+  }
+  function widths() {
+    var h = back() + '<h2 class="q">Pick your strap width</h2><p class="hint">Width is the gap where the strap joins the watch, in mm. It is often printed on the inside of your current strap.</p><div class="mm w3">';
+    WIDTHS.forEach(function (w) {
+      var n = listFor(w, null).length;
+      if (n) h += '<button data-fit="' + w + '"><b>' + parseInt(w, 10) + "</b><i>mm</i><small>" + plural(n, "strap", "straps") + "</small></button>";
+    });
+    var rows = lugRows(null);
+    return h + "</div>" + (rows ? '<h2>Common watches</h2><div class="rows">' + rows + "</div>" : "");
   }
   function results() {
-    var all = list(), l = state.style ? all.filter(function (p) { return p.style === state.style; }) : all;
-    var st = stylesOf(all);
-    var chips = st.length > 1 ? '<div class="chips"><button class="chip' + (state.style ? "" : " on") + '" data-style="">All ' + all.length + "</button>" + st.map(function (s) {
-      return '<button class="chip' + (state.style === s ? " on" : "") + '" data-style="' + esc(s) + '">' + esc(tc(s)) + "</button>";
-    }).join("") + "</div>" : "";
-    var head = state.fit === "apple" ? "Apple Watch straps" : (FIT_LABEL[state.fit] || state.fit) + (/mm$/.test(state.fit) ? "" : " straps");
-    return "<h2>" + esc(head) + "</h2>" + chips + (l.length ? '<div class="grid">' + l.map(card).join("") + "</div>" : '<div class="note">No straps here right now. Try another style.</div>');
+    var s = state, all = listFor(s.fit, s.size), st = stylesOf(all);
+    if (!all.length) return back() + '<div class="note">We have no straps in stock for ' + esc(watchName(s)) + " right now.</div>";
+    if (s.style && !st.some(function (x) { return x.s === s.style; })) s.style = null;
+    var l = s.style ? all.filter(function (p) { return p.style === s.style; }) : all.slice();
+    if (s.sort) l.sort(function (a, b) { var d = vFor(a, s.size).price - vFor(b, s.size).price; return (s.sort === "low" ? d : -d) || (a.idx - b.idx); });
+    var best = {};
+    if (RANKED) all.slice(0, 3).forEach(function (p) { if (!HAS_SOLD || rk(p, s.size) >= 5) best[p.h] = 1; });
+    var h = '<div class="who"><span class="tick">' + ICO_TICK + '</span><span class="wn"><b>' + esc(watchName(s)) + "</b><small>" + (all.length === 1 ? "1 strap fits" : all.length + " straps fit") + '</small></span><button class="chg" data-root="1">Change watch</button></div><div id="hsTop"></div>';
+    if (st.length > 1) {
+      h += '<div class="bar"><div class="chips" role="group" aria-label="Strap style"><button class="chip' + (s.style ? "" : " on") + '" data-style="" aria-pressed="' + !s.style + '">All<span>' + all.length + "</span></button>" + st.map(function (x) {
+        return '<button class="chip' + (s.style === x.s ? " on" : "") + '" data-style="' + esc(x.s) + '" aria-pressed="' + (s.style === x.s) + '">' + esc(tc(x.s)) + "<span>" + x.n + "</span></button>";
+      }).join("") + "</div></div>";
+    }
+    if (l.length > 1) {
+      h += '<div class="tools"><label for="hsSort">Sort by</label><select id="hsSort"><option value="">Most popular</option><option value="low"' + (s.sort === "low" ? " selected" : "") + '>Price: low to high</option><option value="high"' + (s.sort === "high" ? " selected" : "") + ">Price: high to low</option></select></div>";
+    }
+    return h + '<div class="grid" id="hsGrid">' + l.map(function (p, i) { return card(p, i, s.size, { add: true, best: best[p.h] && !s.sort }); }).join("") + "</div>" + PERKS;
   }
   function render() {
-    var html = "";
-    if (PREVIEW_URL && /straps_preview=1/.test(location.search)) html += '<div class="pv">Preview — includes straps that go live after approval.</div>';
-    html += crumb();
-    if (!state.fit) html += root();
-    else if (state.fit === "apple" && !state.size) html += appleSize();
-    else if (state.fit === "other") html += other();
+    var s = state, html = PREVIEW ? '<div class="pv">Preview. Straps waiting for approval can’t be opened or added to cart yet.</div>' : "";
+    if (!s.fit) html += root();
+    else if (s.fit === "apple" && !s.size) html += apple();
+    else if (s.fit === "samsung") html += brand();
+    else if (s.fit === "other") html += widths();
     else html += results();
     $("hsBody").innerHTML = html;
-    var host = $("hsBody");
-    function on(sel, fn) { host.querySelectorAll(sel).forEach(function (b) { b.addEventListener("click", function () { fn(b); }); }); }
-    on("[data-fit]", function (b) { nav({ fit: b.getAttribute("data-fit"), size: null, style: null }); });
-    on("[data-size]", function (b) { nav({ size: b.getAttribute("data-size"), style: null }); });
-    on("[data-style]", function (b) { nav({ style: b.getAttribute("data-style") || null }); });
-    on("[data-go]", function (b) { var g = b.getAttribute("data-go"); if (g === "root") nav({ fit: null, size: null, style: null }); else nav({ fit: "apple", size: null, style: null }); });
+    host.style.setProperty("--top", offset() + "px");
+    if (isResults(s) && listFor(s.fit, s.size).length) remember();
+  }
+
+  // ---------- add to cart ----------
+  var toastT;
+  function toast(msg) {
+    var t = $("hsToast");
+    if (!t) { t = document.createElement("div"); t.id = "hsToast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.appendChild(t); }
+    t.textContent = msg; t.className = "on";
+    clearTimeout(toastT); toastT = setTimeout(function () { t.className = ""; }, 4200);
+  }
+  function add(b) {
+    if (b.disabled) return;
+    var id = Number(b.getAttribute("data-add"));
+    b.disabled = true; b.textContent = "Adding…";
+    fetch("/cart/add.js", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ items: [{ id: id, quantity: 1 }] }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.description || j.message || "http " + r.status); return j; }); })
+      .then(function () {
+        b.className = "add done"; b.textContent = "Added to cart";
+        track("straps_quick_add", { item_id: String(id), value: Number(b.getAttribute("data-price")) || 0, currency: "INR", strap_fit: state.fit });
+        setTimeout(function () { b.disabled = false; b.className = "add"; b.textContent = "Add to cart"; }, 2600);
+        try {
+          if (window.HKCart && typeof window.HKCart.open === "function") window.HKCart.open();
+          else if (typeof window.srShowMiniCartDrawer === "function") window.srShowMiniCartDrawer();
+          else location.href = "/cart";
+        } catch (e) { location.href = "/cart"; }
+      })
+      .catch(function (e) {
+        b.disabled = false; b.textContent = "Add to cart";
+        toast(PREVIEW ? "This strap goes on sale after approval, so it can’t be added yet." : (/sold out|not available|all \d+/i.test(e.message) ? e.message : "Couldn’t add this strap. Check your connection and try again."));
+      });
+  }
+
+  var CSS = "#hs{--ink:#111;--mut:#666;--line:#e4e4e4;--mist:#f4f4f2;--red:#d93025;--ok:#0b7d59;--top:0px;font-family:Montserrat,system-ui,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;text-align:left}" +
+    "#hs *{box-sizing:border-box;margin:0;padding:0}#hs [hidden]{display:none!important}" +
+    "#hs button,#hs select,#hs input{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none;text-transform:none;letter-spacing:0;min-height:0;width:auto;box-shadow:none;line-height:inherit}" +
+    "#hs button{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}#hs a{color:inherit;text-decoration:none}" +
+    "#hs :focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
+    "#hs .wrap{max-width:1100px;margin:0 auto;padding:6px 14px 30px}" +
+    "#hs h1{font:600 clamp(28px,8vw,40px)/1.08 Poppins,system-ui,sans-serif;letter-spacing:-.02em;margin:8px 0 6px}" +
+    "#hs .sub{font-size:14px;line-height:1.45;color:var(--mut);font-weight:500;max-width:34em;margin-bottom:14px}" +
+    "#hs h2{font:600 17px/1.25 Poppins,system-ui,sans-serif;margin:24px 0 10px}#hs h2.q{font-size:21px;line-height:1.2;margin:6px 0 6px}" +
+    "#hs .hint{font-size:13px;line-height:1.5;color:var(--mut);font-weight:500;max-width:36em;margin:0 0 14px}#hs .hint.after{margin-top:12px}" +
+    "#hs .lnk{display:inline;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;padding:6px 0}" +
+    "#hs .pv{background:#fff8d6;border:1px solid #e9cf55;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;line-height:1.4;margin-bottom:8px}" +
+    "#hs .srch{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:12px;padding:0 12px;height:50px;background:#fff;cursor:text}#hs .srch svg{flex:0 0 18px}" +
+    "#hs .srch input{flex:1;min-width:0;width:100%;height:46px;font-size:16px;font-weight:500;outline:0;padding:0;margin:0}#hs .srch input::placeholder{color:#8a8a8a;opacity:1}" +
+    "#hs .sug{border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden;background:#fff}" +
+    "#hs .sug>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.3;border-bottom:1px solid var(--line)}#hs .sug>button:last-child{border-bottom:0}" +
+    "#hs .sug i{font-style:normal;color:var(--red);font-weight:700;white-space:nowrap}#hs .sug small{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}#hs .sug p{padding:12px;font-size:13px;line-height:1.5;color:var(--mut);font-weight:500}" +
+    "#hs .saved{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--ink);color:#fff;min-height:60px}" +
+    "#hs .saved b{display:block;font:600 15px/1.25 Poppins,system-ui,sans-serif}#hs .saved small{display:block;font-size:12px;font-weight:500;opacity:.8}#hs .saved .go{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}" +
+    "#hs .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}" +
+    "#hs .tile{display:flex;align-items:center;gap:10px;width:100%;min-height:72px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:8px;overflow:hidden}" +
+    "#hs .tile .ph{display:block;flex:0 0 56px;width:56px;height:56px;border-radius:10px;background:var(--mist);overflow:hidden}#hs .tile img{width:100%!important;height:100%!important;object-fit:cover;display:block;max-width:none}" +
+    "#hs .tile .tx{display:block;min-width:0}#hs .tile .tl{display:block;font:600 14px/1.2 Poppins,system-ui,sans-serif}#hs .tile .ts{display:block;font-size:11.5px;color:var(--mut);font-weight:500;line-height:1.35;margin-top:2px}" +
+    "#hs .tile .tn{display:block;font-size:12.5px;font-weight:700;color:var(--red);margin-top:5px}" +
+    "#hs .tile.lead{flex-direction:column;align-items:stretch;gap:0;padding:0}#hs .tile.lead .ph{flex:none;width:100%;height:auto;aspect-ratio:1/1;border-radius:0}#hs .tile.lead .tx{padding:10px 12px 12px}#hs .tile.lead .tl{font-size:17px}" +
+    "#hs .tile:active{background:#fafafa}@media(hover:hover){#hs .tile:hover,#hs .mm button:hover,#hs .chip:hover{border-color:var(--ink)}}" +
+    "@media(min-width:760px){#hs .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#hs .tile.lead{grid-column:span 2;flex-direction:row;align-items:center}#hs .tile.lead .ph{flex:0 0 46%;width:46%}#hs .tile.lead .tl{font-size:22px}}" +
+    "#hs .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 0;font-size:13px;font-weight:700}" +
+    "#hs .mm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px}#hs .mm.w3{grid-template-columns:repeat(3,minmax(0,1fr))}" +
+    "#hs .mm button{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:13px 4px 11px;text-align:center;min-height:70px}" +
+    "#hs .mm b{display:block;font:600 26px/1 Poppins,system-ui,sans-serif;letter-spacing:-.02em}#hs .mm i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--mut);margin-top:4px}#hs .mm small{display:block;font-size:11.5px;font-weight:700;color:var(--red);margin-top:4px}" +
+    "#hs .mm button.on{border-color:var(--ink);background:var(--ink);color:#fff}#hs .mm button.on i{color:#d6d6d6}" +
+    "#hs .ask{max-width:520px;margin-top:10px;border:1.5px solid var(--ink);border-radius:14px;padding:12px}#hs .ask p{font:600 15px/1.3 Poppins,system-ui,sans-serif;margin-bottom:10px}" +
+    "#hs .ask div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hs .ask button{border-radius:10px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:6px 8px;text-align:center;min-height:48px}" +
+    "#hs .rows{max-width:620px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}" +
+    "#hs .row{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;line-height:1.3}#hs .row:last-child{border-bottom:0}#hs .row>span{flex:1;min-width:0}" +
+    "#hs .row .sz{flex:0 0 auto;border:1.5px solid var(--ink);border-radius:999px;padding:0 14px;min-height:44px;font-size:13px;font-weight:700;text-align:center}#hs .row em{font-style:normal;font-size:13px;font-weight:700;color:var(--red);white-space:nowrap}" +
+    "#hs .who{display:flex;align-items:center;gap:10px;padding:6px 0 4px}#hs .who .tick{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center}" +
+    "#hs .who .wn{flex:1;min-width:0}#hs .who b{display:block;font:600 17px/1.2 Poppins,system-ui,sans-serif}#hs .who small{display:block;font-size:12.5px;color:var(--ok);font-weight:700;margin-top:1px}" +
+    "#hs .who .chg{flex:0 0 auto;border:1.5px solid var(--ink);border-radius:999px;padding:0 14px;min-height:44px;font-size:13px;font-weight:700}" +
+    "#hs .bar{position:sticky;top:var(--top);z-index:20;background:#fff;margin:0 -14px;border-bottom:1px solid var(--line)}" +
+    "#hs .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#hs .chips::-webkit-scrollbar{display:none}" +
+    "#hs .chip{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 14px;min-height:40px;font-size:13px;font-weight:600;white-space:nowrap}#hs .chip span{color:var(--mut);font-weight:500;margin-left:5px}" +
+    "#hs .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}#hs .chip.on span{color:#cfcfcf}" +
+    "#hs .tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 0}#hs .tools label{font-size:13px;font-weight:600;color:var(--mut)}" +
+    "#hs .tools select{border:1px solid var(--line);border-radius:999px;height:40px;padding:0 32px 0 14px;font-size:16px;font-weight:600;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E\") no-repeat right 13px center;cursor:pointer}" +
+    "#hs .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}#hs .tools+.grid{margin-top:0}@media(min-width:620px){#hs .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){#hs .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}" +
+    "#hs .p{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}" +
+    "#hs .p .im{position:relative;display:block;width:100%;padding-top:100%;background:var(--mist);overflow:hidden}#hs .p .im img{position:absolute;top:0;left:0;width:100%!important;height:100%!important;object-fit:cover;display:block;max-width:none}" +
+    "#hs .bdg{position:absolute;left:8px;top:8px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;line-height:1;padding:6px 9px;border-radius:999px}" +
+    "#hs .p .b{display:flex;flex-direction:column;gap:6px;padding:10px;flex:1}" +
+    "#hs .p .t{font:500 13.5px/1.3 Poppins,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}" +
+    "#hs .p .for{font-size:11.5px;font-weight:600;color:var(--mut)}" +
+    "#hs .p .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:15px;font-weight:800}#hs .p .pr s{font-size:12px;color:var(--mut);font-weight:500}#hs .p .pr em{font-style:normal;font-size:12px;font-weight:700;color:var(--red)}" +
+    "#hs .add{margin-top:auto;width:100%;min-height:44px;border-radius:10px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;text-align:center;padding:0 6px}#hs .add:disabled{opacity:.75;cursor:default}#hs .add.done{background:var(--ok);opacity:1}" +
+    "#hs .rail{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:0 14px 4px;scroll-snap-type:x proximity;scroll-padding-left:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#hs .rail::-webkit-scrollbar{display:none}" +
+    "#hs .rail .p{flex:0 0 44%;max-width:210px;scroll-snap-align:start}" +
+    "#hs .perks{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;font-weight:600}#hs .perks li{display:flex;align-items:center;gap:7px;list-style:none}#hs .perks li:before{content:\"\";width:6px;height:6px;border-radius:50%;background:var(--ok)}" +
+    "#hs .note{border:1px dashed #cfcfcf;border-radius:12px;padding:22px 16px;text-align:center;color:var(--mut);font-size:14px;font-weight:500;line-height:1.6}" +
+    "#hs .skg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}#hs .sk{border-radius:14px;background:var(--mist);padding-top:120%}" +
+    "#hsToast{position:fixed;left:12px;right:84px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:997;max-width:420px;background:#111;color:#fff;font:600 13px/1.4 Montserrat,system-ui,sans-serif;padding:12px 14px;border-radius:12px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}#hsToast.on{opacity:1;transform:none}" +
+    "@media(prefers-reduced-motion:reduce){#hsToast{transition:none}}";
+
+  function ready(d, ranked) {
+    DATA = d; RANKED = !!ranked;
+    HAS_SOLD = DATA.some(function (p) { return p.sold > 0; });
+    buildIndex();
+    state = fromHash();
+    render();
+    try {
+      var n = performance.getEntriesByType("navigation")[0];
+      if (n && n.type === "back_forward") {
+        var y = JSON.parse(sessionStorage.getItem("hk_straps_y") || "null");
+        if (y && y.h === location.hash) setTimeout(function () { window.scrollTo(0, y.y); }, 0);
+      }
+    } catch (e) {}
   }
   function start() {
-    var root = document.getElementById("hatke-straps-root");
-    if (!root) return;
+    host = document.getElementById("hatke-straps-root");
+    if (!host) return;
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-    root.id = "hs";
+    host.id = "hs";
     try { document.querySelectorAll(".section-header h1, h1.section-header__title").forEach(function (h) { if (!h.closest("#hs")) h.style.display = "none"; }); } catch (e) {}
-    root.innerHTML = '<div class="wrap"><h1>Watch straps</h1><p class="intro">Pick your watch — we’ll show only the straps that fit.</p><div id="hsBody"><div class="note"><div class="spin"></div>Loading straps…</div></div></div>';
-    load().then(function (raw) {
-      DATA = raw.map(norm).filter(Boolean);
-      if (!DATA.length) throw new Error("no straps");
-      state = fromHash();
-      window.addEventListener("popstate", function () { state = fromHash(); render(); });
-      render();
+    host.innerHTML = '<div class="wrap"><div id="hsBody"><h1>Watch straps</h1><p class="sub">Tell us your watch and we show only the straps that fit it.</p><div class="skg" aria-hidden="true"><div class="sk"></div><div class="sk"></div></div></div></div>';
+
+    host.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-add],[data-ask],[data-style],[data-root],[data-fit]") : null;
+      if (!b || !host.contains(b)) return;
+      if (b.hasAttribute("data-add")) { ev.preventDefault(); add(b); return; }
+      if (b.hasAttribute("data-ask")) { var a = $("hsAsk"); if (a) { a.hidden = false; b.className = "on"; b.setAttribute("aria-expanded", "true"); var f = a.querySelector("button"); if (f) f.focus({ preventScroll: true }); } return; }
+      if (b.hasAttribute("data-style")) { go({ style: b.getAttribute("data-style") || null }, true); track("straps_filter", { strap_style: state.style || "all" }); return; }
+      if (b.hasAttribute("data-root")) { go(blank()); return; }
+      var w = b.getAttribute("data-w");
+      go({ fit: b.getAttribute("data-fit"), size: b.getAttribute("data-size") || null, mm: b.getAttribute("data-mm") || null, w: w == null || w === "" ? null : +w, style: null, sort: null });
+      if (isResults(state)) track("straps_pick", { strap_fit: state.fit, strap_size: state.mm || "" });
+    });
+    host.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "hsQ") suggest(ev.target.value); });
+    host.addEventListener("change", function (ev) { if (ev.target && ev.target.id === "hsSort") go({ sort: ev.target.value || null }, true); });
+    window.addEventListener("popstate", function () { if (DATA.length) { state = fromHash(); render(); } });
+    window.addEventListener("resize", function () { host.style.setProperty("--top", offset() + "px"); });
+    window.addEventListener("pagehide", function () { try { sessionStorage.setItem("hk_straps_y", JSON.stringify({ h: location.hash, y: window.scrollY })); } catch (e) {} });
+
+    var c = cached();
+    if (c) { ready(c.d, c.r); return; }
+    load().then(function (res) {
+      var d = res.products.map(norm).filter(Boolean);
+      if (!d.length) throw new Error("no straps");
+      if (!PREVIEW) { try { sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), d: d, r: res.ranked })); } catch (e) {} }
+      ready(d, res.ranked);
     }).catch(function (e) {
-      $("hsBody").innerHTML = '<div class="note">Couldn’t load straps right now. Please refresh.</div>';
+      $("hsBody").innerHTML = '<div class="note">Couldn’t load the straps. Check your connection and refresh the page.</div>';
       if (window.console) console.warn("[straps]", e && e.message);
     });
   }
