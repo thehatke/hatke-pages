@@ -40,6 +40,15 @@
   ];
   var STOP = { strap: 1, straps: 1, band: 1, bands: 1, belt: 1, "for": 1, the: 1, my: 1, watch: 1, smart: 1, smartwatch: 1 };
 
+  // Watch banners on the first screen: tile colour + the product whose photo is shown.
+  var BAN = {
+    apple: { bg: "#f3e3e8", h: "dark-cherry-unity-braided-solo-loop-strap-for-apple-watch" },
+    "fitbit-air": { bg: "#e9e6f5", h: "rainbow-strap-for-google-fitbit-air" },
+    samsung: { bg: "#e3eaee", h: "black-silicone-strap-for-smart-watch-20mm" },
+    "redmi-watch-move": { bg: "#e8ecdd", h: "black-plain-silicone-strap-buckle-for-redmi-watch-move" },
+    "mi-band": { bg: "#dee8f5", h: "dark-blue-silicone-strap-for-mi-band-5" },
+    other: { bg: "#f6e3de", h: "red-silicone-steel-buckle-strap-for-smart-watch-22mm" }
+  };
   var DATA = [], RANKED = false, HAS_SOLD = false, IDX = [], host, state = blank();
   function blank() { return { fit: null, size: null, mm: null, w: null, style: null, sort: null }; }
   function $(id) { return document.getElementById(id); }
