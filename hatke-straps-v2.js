@@ -365,7 +365,7 @@
   }
 
   var CSS = "#hs{--ink:#111;--mut:#666;--line:#e4e4e4;--mist:#f4f4f2;--red:#d93025;--ok:#0b7d59;--top:0px;font-family:Montserrat,system-ui,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;text-align:left}" +
-    "#hs *{box-sizing:border-box;margin:0;padding:0}#hs [hidden]{display:none!important}" +
+    "#hs *{box-sizing:border-box;margin:0;padding:0}#hs [hidden]{display:none!important}#hs em,#hs i{font-style:normal!important}" +
     "#hs button,#hs select,#hs input{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none;text-transform:none;letter-spacing:0;min-height:0;width:auto;box-shadow:none;line-height:inherit}" +
     "#hs button{cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}#hs a{color:inherit;text-decoration:none}" +
     "#hs :focus-visible{outline:2px solid var(--ink);outline-offset:2px}" +
