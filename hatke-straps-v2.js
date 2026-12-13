@@ -256,7 +256,7 @@
       if (!l.length) return;
       var b = BAN[fit], pick = null;
       l.forEach(function (p) { if (p.h === b.h) pick = p; });
-      tiles += '<button class="tile' + (big ? " big" : "") + (pick ? " cut" : "") + '" data-fit="' + fit + '" style="--bg:' + b.bg + '"><span class="ph">' + thumb(pick || l[0], 600) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + "</span>" + (count ? '<span class="tn">' + plural(l.length, "strap", "straps") + "</span>" : "") + "</span></button>";
+      tiles += '<button class="tile' + (big ? " big" : "") + (pick || BAN_FILE[fit] ? " cut" : "") + '" data-fit="' + fit + '" style="--bg:' + b.bg + '"><span class="ph">' + banner(fit, pick || l[0]) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + "</span>" + (count ? '<span class="tn">' + plural(l.length, "strap", "straps") + "</span>" : "") + "</span></button>";
     }
     tile("apple", "Apple Watch", "Series 1 to 11, SE and Ultra", apple, true, true);
     tile("fitbit-air", "Google Fitbit Air", kinds(fb), fb, true, true);
