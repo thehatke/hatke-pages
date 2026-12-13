@@ -44,7 +44,7 @@
   var BAN = {
     apple: { bg: "#f3e3e8", h: "dark-cherry-unity-braided-solo-loop-strap-for-apple-watch" },
     "fitbit-air": { bg: "#e9e6f5", h: "rainbow-strap-for-google-fitbit-air" },
-    samsung: { bg: "#e3eaee", h: "black-silicone-strap-for-smart-watch-20mm" },
+    samsung: { bg: "#e3eaee", h: "green-silicone-strap-for-smart-watch-20mm" },
     "redmi-watch-move": { bg: "#e8ecdd", h: "black-plain-silicone-strap-buckle-for-redmi-watch-move" },
     "mi-band": { bg: "#dee8f5", h: "dark-blue-silicone-strap-for-mi-band-5" },
     other: { bg: "#f6e3de", h: "red-silicone-steel-buckle-strap-for-smart-watch-22mm" }
