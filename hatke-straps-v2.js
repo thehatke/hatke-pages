@@ -225,6 +225,15 @@
   var ICO_TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var PERKS = '<ul class="perks"><li>Free delivery</li><li>Cash on delivery</li><li>10% off on prepaid</li></ul>';
   function back() { return '<button class="back" data-root="1">' + ICO_BACK + "All watches</button>"; }
+  // Studio banner photos on Shopify Files (white background, made 14 Dec 2026 in Gemini from
+  // the real product photos). If a file is ever removed, the product photo shows instead.
+  var BAN_IMG = "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/strap-banner-";
+  var BAN_FILE = { apple: "apple-watch", "fitbit-air": "fitbit-air", samsung: "galaxy-watch", "redmi-watch-move": "redmi-watch-move", "mi-band": "mi-band", other: "other-watches" };
+  function banner(fit, p) {
+    if (!BAN_FILE[fit]) return thumb(p, 600);
+    return '<img src="' + BAN_IMG + BAN_FILE[fit] + '.jpg?width=600" alt="" width="600" height="600" loading="eager" decoding="async"' +
+      (p && p.img ? ' data-fb="' + esc(iu(p.img, 600)) + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-fb\')"' : "") + ">";
+  }
   function thumb(p, w) { return p && p.img ? '<img src="' + esc(iu(p.img, w)) + '" alt="" width="' + w + '" height="' + w + '" loading="eager" decoding="async">' : ""; }
 
   function card(p, i, size, o) {
