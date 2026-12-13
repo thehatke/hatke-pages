@@ -238,22 +238,23 @@
       if (sn) h += '<button class="saved"' + attrs(s) + '><span><small>Your watch</small><b>' + esc(watchName(s)) + '</b></span><span class="go">See ' + plural(sn, "strap", "straps") + "</span></button>";
     }
     var apple = listFor("apple", null), fb = listFor("fitbit-air", null), w20 = listFor("20mm", null), w22 = listFor("22mm", null), w19 = listFor("19mm", null);
-    var tiles = "";
-    function lead(fit, label, sub, l) {
-      if (!l.length) return;
-      tiles += '<button class="tile lead" data-fit="' + fit + '"><span class="ph">' + thumb(l[0], 600) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + '</span><span class="tn">' + plural(l.length, "strap", "straps") + "</span></span></button>";
-    }
-    function small(fit, label, sub, pic, show) {
-      if (!show) return;
-      tiles += '<button class="tile" data-fit="' + fit + '"><span class="ph">' + thumb(pic, 160) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + "</span></span></button>";
-    }
-    lead("apple", "Apple Watch", "Series 1 to 11, SE and Ultra", apple);
-    lead("fitbit-air", "Google Fitbit Air", stylesOf(fb).slice(0, 3).map(function (x) { return tc(x.s); }).join(", "), fb);
-    small("samsung", "Samsung Galaxy Watch", "Watch 4 to 7, FE, Active", w20[0] || w22[0], w20.length || w22.length);
     var rm = listFor("redmi-watch-move", null), mi = listFor("mi-band", null);
-    small("redmi-watch-move", "Redmi Watch Move", plural(rm.length, "strap", "straps"), rm[0], rm.length);
-    small("mi-band", "Mi Band 5 / 6", plural(mi.length, "strap", "straps"), mi[0], mi.length);
-    small("other", "Amazfit and other watches", "Pick by strap width", w22[0] || w20[0] || w19[0], w19.length || w20.length || w22.length);
+    var tiles = "";
+    function kinds(l) { return stylesOf(l).slice(0, 3).map(function (x) { return tc(x.s); }).join(", "); }
+    // Banner tile: the chosen white-background photo blends into the tile colour; if that
+    // product is gone, the best seller's photo is shown as it is.
+    function tile(fit, label, sub, l, big, count) {
+      if (!l.length) return;
+      var b = BAN[fit], pick = null;
+      l.forEach(function (p) { if (p.h === b.h) pick = p; });
+      tiles += '<button class="tile' + (big ? " big" : "") + (pick ? " cut" : "") + '" data-fit="' + fit + '" style="--bg:' + b.bg + '"><span class="ph">' + thumb(pick || l[0], 600) + '</span><span class="tx"><span class="tl">' + label + '</span><span class="ts">' + sub + "</span>" + (count ? '<span class="tn">' + plural(l.length, "strap", "straps") + "</span>" : "") + "</span></button>";
+    }
+    tile("apple", "Apple Watch", "Series 1 to 11, SE and Ultra", apple, true, true);
+    tile("fitbit-air", "Google Fitbit Air", kinds(fb), fb, true, true);
+    tile("samsung", "Samsung Galaxy Watch", "Watch 4 to 7, FE, Active", w20.concat(w22), false, false);
+    tile("redmi-watch-move", "Redmi Watch Move", plural(rm.length, "strap", "straps"), rm, false, false);
+    tile("mi-band", "Mi Band 5 / 6", plural(mi.length, "strap", "straps"), mi, false, false);
+    tile("other", "Other watches", "Amazfit and more, by strap width", w22.concat(w20, w19), false, false);
     h += "<h2>Pick your watch</h2><div class=\"tiles\">" + tiles + "</div>";
     if (RANKED) {
       var top = DATA.filter(function (p) { return p.v.some(function (v) { return v.ok; }) && (!HAS_SOLD || p.sold > 0); })
