@@ -191,6 +191,7 @@
       if (numOk && score > 0 && (alphaN === 0 || alphaHit > 0)) out.push({ e: e, s: score, pos: pos });
     });
     out.sort(function (a, b) { return (b.s - a.s) || (a.pos - b.pos); });
+    if (out.length && out[0].s === qt.length) out = out.filter(function (x) { return x.s === qt.length; });
     return out.slice(0, 6).map(function (x) { return x.e; });
   }
   function attrs(g) {
