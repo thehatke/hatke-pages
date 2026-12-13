@@ -311,7 +311,7 @@
     if (s.sort) l.sort(function (a, b) { var d = vFor(a, s.size).price - vFor(b, s.size).price; return (s.sort === "low" ? d : -d) || (a.idx - b.idx); });
     var best = {};
     if (RANKED) all.slice(0, 3).forEach(function (p) { if (!HAS_SOLD || rk(p, s.size) >= 5) best[p.h] = 1; });
-    var h = '<div class="who"><span class="tick">' + ICO_TICK + '</span><span class="wn"><b>' + esc(watchName(s)) + "</b><small>" + (all.length === 1 ? "1 strap fits" : all.length + " straps fit") + '</small></span><button class="chg" data-root="1">Change watch</button></div><div id="hsTop"></div>';
+    var h = '<div class="who"><span class="tick">' + ICO_TICK + '</span><span class="wn"><b>' + esc(watchName(s)) + "</b><small>" + (all.length === 1 ? "1 strap fits" : all.length + " straps fit") + '</small></span><button class="chg" data-root="1" aria-label="Change watch">Change</button></div><div id="hsTop"></div>';
     if (st.length > 1) {
       h += '<div class="bar"><div class="chips" role="group" aria-label="Strap style"><button class="chip' + (s.style ? "" : " on") + '" data-style="" aria-pressed="' + !s.style + '">All<span>' + all.length + "</span></button>" + st.map(function (x) {
         return '<button class="chip' + (s.style === x.s ? " on" : "") + '" data-style="' + esc(x.s) + '" aria-pressed="' + (s.style === x.s) + '">' + esc(tc(x.s)) + "<span>" + x.n + "</span></button>";
