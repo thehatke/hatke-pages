@@ -111,7 +111,7 @@
     return out;
   }
   function watchName(s) {
-    if (s.fit === "apple") return "Apple Watch" + (s.mm ? " " + s.mm + "mm" : s.size === BIG ? ", bigger sizes" : s.size === SMALL ? ", smaller sizes" : "");
+    if (s.fit === "apple") return "Apple Watch" + (s.mm ? " " + s.mm + "mm" : s.size === BIG ? " 44 to 49mm" : s.size === SMALL ? " 38 to 41mm" : "");
     if (MODELS[s.fit]) return MODELS[s.fit];
     if (s.w != null && LUGS[s.w]) return LUGS[s.w].b + " " + LUGS[s.w].n;
     return s.fit + " strap width";
