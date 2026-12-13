@@ -169,7 +169,7 @@
     var v = variantFor(p, state.size);
     var href = "/products/" + p.h + (p.fit === "apple" && v ? "?variant=" + v.id : "");
     var cmp = v.cmp && Number(v.cmp) > Number(v.price) ? "<s>" + money(v.cmp) + "</s>" : "";
-    var fitTxt = p.fit === "apple" ? "Fits " + (state.size === APPLE[0].key ? "44–49mm" : "38–42mm") : "Fits " + (FIT_LABEL[p.fit] || p.fit).replace(/ straps$/, "");
+    var fitTxt = p.fit === "apple" ? "Fits " + (state.size === APPLE[0].key ? "bigger" : "smaller") + " Apple Watch" : "Fits " + (FIT_LABEL[p.fit] || p.fit).replace(/ straps$/, "");
     var img = p.img ? '<img src="' + esc(p.img.replace(/(\.\w+)(\?|$)/, "_400x$1$2")) + '" alt="' + esc(p.full) + '" loading="lazy" width="400" height="400">' : "";
     return '<a class="p" href="' + esc(href) + '"><span class="im">' + img + '</span><span class="b"><span class="t">' + esc(p.t) + '</span><span class="pr">' + money(v.price) + cmp + '</span><span class="fit">✓ ' + esc(fitTxt) + "</span></span></a>";
   }
