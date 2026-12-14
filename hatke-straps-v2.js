@@ -348,9 +348,9 @@
   function render() {
     var s = state, html = PREVIEW ? '<div class="pv">Preview. Straps waiting for approval can’t be opened or added to cart yet.</div>' : "";
     if (!s.fit) html += root();
-    else if (s.fit === "apple" && !s.size) html += apple();
-    else if (s.fit === "samsung") html += brand();
-    else if (s.fit === "other") html += widths();
+    else if (s.fit === "apple" && !s.size) html += '<div class="narrow">' + apple() + "</div>";
+    else if (s.fit === "samsung") html += '<div class="narrow">' + brand() + "</div>";
+    else if (s.fit === "other") html += '<div class="narrow">' + widths() + "</div>";
     else html += results();
     $("hsBody").innerHTML = html;
     host.style.setProperty("--top", offset() + "px");
