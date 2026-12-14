@@ -237,7 +237,7 @@
       (p && p.img ? ' data-fb="' + esc(iu(p.img, 600)) + '" onerror="this.onerror=null;this.style.transform=\'none\';this.src=this.getAttribute(\'data-fb\')"' : "") + ">";
   }
   // How much each studio photo is enlarged so the products look the same size across banners.
-  var BAN_ZOOM = { "fitbit-air": 1.45, samsung: 1.15, "redmi-watch-move": 1.12, "mi-band": 1.06, other: 1.12 };
+  var BAN_ZOOM = { "fitbit-air": 1.28, samsung: 1.15, "redmi-watch-move": 1.12, "mi-band": 1.06, other: 1.12 };
   function thumb(p, w) { return p && p.img ? '<img src="' + esc(iu(p.img, w)) + '" alt="" width="' + w + '" height="' + w + '" loading="eager" decoding="async">' : ""; }
 
   function card(p, i, size, o) {
