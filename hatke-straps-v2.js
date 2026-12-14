@@ -274,7 +274,6 @@
     tile("fitbit-air", "Google Fitbit Air", kinds(fb), fb, true, true);
     tile("samsung", "Samsung Galaxy Watch", "Watch 4 to 7, FE, Active", w20.concat(w22), false, false);
     tile("redmi-watch-move", "Redmi Watch Move", plural(rm.length, "strap", "straps"), rm, false, false);
-    tile("mi-band", "Mi Band 5 / 6", plural(mi.length, "strap", "straps"), mi, false, false);
     tile("other", "Other watches", "Amazfit and more, by strap width", w22.concat(w20, w19), false, false);
     h += "<h2>Pick your watch</h2><div class=\"tiles\">" + tiles + "</div>";
     if (RANKED) {
