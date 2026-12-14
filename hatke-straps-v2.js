@@ -181,7 +181,8 @@
     function push(t, m, k, goTo) { var n = isResults(goTo) ? listFor(goTo.fit, goTo.size).length : 1; if (n) IDX.push({ t: t, m: m, kt: toks(k), go: goTo, n: isResults(goTo) ? n : 0 }); }
     if (listFor("apple", null).length) push("Apple Watch", "Pick your size", "apple iwatch", { fit: "apple" });
     SERIES.forEach(function (s) { s.s.forEach(function (x) { push("Apple Watch " + s.n, x[0] + "mm", "apple iwatch " + s.n + " " + x[0] + " " + x[0] + "mm", { fit: "apple", size: x[1], mm: String(x[0]) }); }); });
-    Object.keys(MODELS).forEach(function (k) { push(MODELS[k], "", MODEL_KEYS[k], { fit: k }); });
+    // Mi Band is not offered on this page (Mihir, 14 Dec 2026): no banner and no search result.
+    Object.keys(MODELS).forEach(function (k) { if (k !== "mi-band") push(MODELS[k], "", MODEL_KEYS[k], { fit: k }); });
     LUGS.forEach(function (l, i) { push(l.b + " " + l.n, l.w, l.b + " " + l.n + " " + l.w, { fit: l.w, w: i }); });
     WIDTHS.forEach(function (w) { push(w + " strap width", "", w + " " + parseInt(w, 10) + " width lug", { fit: w }); });
   }
