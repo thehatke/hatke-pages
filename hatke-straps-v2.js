@@ -343,7 +343,7 @@
     if (l.length > 1) {
       h += '<div class="tools"><label for="hsSort">Sort by</label><select id="hsSort"><option value="">Most popular</option><option value="low"' + (s.sort === "low" ? " selected" : "") + '>Price: low to high</option><option value="high"' + (s.sort === "high" ? " selected" : "") + ">Price: high to low</option></select></div>";
     }
-    return h + '<div class="grid" id="hsGrid">' + l.map(function (p, i) { return card(p, i, s.size, { add: true, best: best[p.h] && !s.sort }); }).join("") + "</div>" + PERKS;
+    return h + '<div class="grid' + (l.length < 4 ? " few" : "") + '" id="hsGrid" style="--n:' + Math.min(l.length, 4) + '">' + l.map(function (p, i) { return card(p, i, s.size, { add: true, best: best[p.h] && !s.sort }); }).join("") + "</div>" + PERKS;
   }
   function render() {
     var s = state, html = PREVIEW ? '<div class="pv">Preview. Straps waiting for approval can’t be opened or added to cart yet.</div>' : "";
