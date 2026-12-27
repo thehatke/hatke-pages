@@ -204,8 +204,16 @@
     pick(x, false);
   });
   var qt;
-  qEl.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { st.q = qEl.value.trim(); models(DATA[st.k] || {}); }, 90); });
+  qEl.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { st.q = qEl.value.trim(); models(DATA[st.k] || {}); if (!st.q) syncBrand(); }, 90); });
 
+  function syncBrand() {
+    [].forEach.call(brandsEl.children, function (b) {
+      var on = b.getAttribute('data-b') === st.brand; b.className = on ? 'on' : '';
+      if (on) brandsEl.scrollLeft = Math.max(0, b.offsetLeft - brandsEl.offsetLeft - 60);
+    });
+    var sel = modelsEl.querySelector('button.on');
+    if (sel) modelsEl.scrollTop = Math.max(0, sel.offsetTop - modelsEl.offsetTop - 52);
+  }
   function off(t) { add.disabled = false; add.classList.add('is-off'); add.classList.remove('is-done'); add.textContent = t; $('hpBar').classList.add('pre'); $('hpLbl').textContent = 'Choose your phone'; }
 
   var ALLOW = { P: 1, UL: 1, OL: 1, LI: 1, B: 1, STRONG: 1, EM: 1, BR: 1, H3: 1, H4: 1 };
@@ -225,7 +233,9 @@
   }
 
   function pick(x, auto) {
-    current = x; st.phone = x.key; st.brand = x.brand; note.hidden = true;
+    var nb = st.brand !== x.brand; current = x; st.phone = x.key; st.brand = x.brand; note.hidden = true;
+    if (nb && !st.q) models(DATA[st.k] || {});
+    syncBrand();
     try { sessionStorage.setItem('hk_prof_phone', x.key); } catch (e) {}
     var p = BYK[st.k];
     var list = x.imgs.length ? x.imgs.map(function (s) { return sized(s, 720); }) : [sized(p.img, 560)];
