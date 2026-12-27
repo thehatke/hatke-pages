@@ -143,7 +143,8 @@
     $('hpName').textContent = p.name + ' phone case';
     $('hpTag').textContent = (GIFT && p.gift) || p.line || '';
     if (!quiet || !gal.children.length) hero([sized(p.img, 560)].concat(p.zoom ? [sized(p.zoom, 720)] : []), p.name + ' printed phone case', 'p:' + k);
-    else heroKey = 'p:' + k;
+    else { heroKey = 'p:' + k;
+      if (p.zoom && gal.children.length === 1) { gal.insertAdjacentHTML('beforeend', '<img src="' + esc(sized(p.zoom, 720)) + '" alt="' + esc(p.name) + ' printed phone case close-up" loading="lazy" decoding="async">'); dots.innerHTML = '<i class="on"></i><i></i>'; } }
     if (hint) hint.hidden = swiped || !p.zoom;
     $('hpPrice').innerHTML = '<span class="hp-sk" style="width:120px"></span>';
     current = null; off('Choose your phone'); barImg.src = sized(p.img, 96); barTxt.innerHTML = '<b>' + esc(p.name) + ' case</b><span>Choose your phone</span>';
@@ -205,7 +206,7 @@
   var qt;
   qEl.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { st.q = qEl.value.trim(); models(DATA[st.k] || {}); }, 90); });
 
-  function off(t) { add.disabled = false; add.classList.add('is-off'); add.classList.remove('is-done'); add.textContent = t; }
+  function off(t) { add.disabled = false; add.classList.add('is-off'); add.classList.remove('is-done'); add.textContent = t; $('hpBar').classList.add('pre'); $('hpLbl').textContent = 'Choose your phone'; }
 
   var ALLOW = { P: 1, UL: 1, OL: 1, LI: 1, B: 1, STRONG: 1, EM: 1, BR: 1, H3: 1, H4: 1 };
   function clean(html) {
@@ -233,7 +234,7 @@
     var offp = x.cmp > x.price ? Math.round((1 - x.price / x.cmp) * 100) : 0;
     $('hpPrice').innerHTML = '<b>' + money(x.price) + '</b>' + (offp ? ' <s>' + money(x.cmp) + '</s> <i>' + offp + '% off</i>' : '');
     $('hpLbl').innerHTML = 'Your phone: <b>' + esc(x.model) + '</b> \u2713';
-    add.disabled = false; add.classList.remove('is-off', 'is-done'); add.textContent = 'Add to cart';
+    add.disabled = false; add.classList.remove('is-off', 'is-done'); add.textContent = 'Add to cart'; $('hpBar').classList.remove('pre');
     barImg.src = sized(x.imgs[0] || p.img, 96);
     barTxt.innerHTML = '<b>' + money(x.price) + (offp ? ' <s>' + money(x.cmp) + '</s>' : '') + '</b><span>' + esc(p.name) + ' \u00B7 ' + esc(x.model) + '</span>';
     var det = clean(x.html); $('hpDet').hidden = !det; $('hpDetB').innerHTML = det;
