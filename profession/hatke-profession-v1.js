@@ -17,7 +17,7 @@
   var DATA = {}, LOADING = {};
   var st = { k: null, phone: null, brand: null };
   try { st.phone = sessionStorage.getItem('hk_prof_phone') || null; } catch (e) {}
-  if (!st.phone) { try { var hp = JSON.parse(localStorage.getItem('hk_phone') || 'null'); if (hp && hp.n) st.phone = norm(hp.n); } catch (e) {} }
+  if (!st.phone) { try { var hp = JSON.parse(localStorage.getItem('hk_phone') || 'null'); if (hp && hp.n) st.phone = loose(hp.n); } catch (e) {} }
   var pk = (url.searchParams.get('p') || '').toLowerCase();
   st.k = BYK[pk] ? pk : null;
   /* keep the ad link parameters for the whole visit, so the add to cart can carry them */
@@ -33,10 +33,14 @@
   function img(src, w) { if (!src) return ''; return src + (src.indexOf('?') > -1 ? '&' : '?') + 'width=' + w; }
   function track(name, p) { try { if (typeof window.gtag === 'function') window.gtag('event', name, p || {}); } catch (e) {} }
 
+  /* phone name: shown from the title ("... for Apple iPhone 13"), matched on a loose key so that
+     "Samsung Galaxy S24 FE 5G", "samsung s24 fe" and the model_ tag all meet */
+  function loose(s) { return norm(String(s || '').replace(/\b(galaxy|5g|4g|lte)\b/gi, ' ')); }
   function modelOf(p) {
-    var tags = p.tags || [], i, t;
-    for (i = 0; i < tags.length; i++) { t = String(tags[i]); if (/^model_/i.test(t)) return t.replace(/^model_/i, '').trim(); }
-    var m = String(p.title || '').split(/\sfor\s/i); return m.length > 1 ? m[m.length - 1].trim() : '';
+    var tags = p.tags || [], i, t, tag = '';
+    for (i = 0; i < tags.length; i++) { t = String(tags[i]); if (/^model_/i.test(t)) { tag = t.replace(/^model_/i, '').trim(); break; } }
+    var m = String(p.title || '').split(/\sfor\s/i), shown = m.length > 1 ? m[m.length - 1].trim() : '';
+    return shown || tag ? { shown: shown || tag, key: loose(tag || shown) } : null;
   }
   function load(k) {
     if (DATA[k]) return Promise.resolve(DATA[k]);
@@ -51,8 +55,8 @@
           list.forEach(function (p) {
             var v = (p.variants || []).filter(function (x) { return x.available; })[0];
             if (!v) return;
-            var model = modelOf(p); if (!model) return;
-            var key = norm(model); if (out[key]) return;
+            var mo = modelOf(p); if (!mo || !mo.key) return;
+            var key = mo.key, model = mo.shown; if (out[key]) return;
             out[key] = { key: key, model: model, brand: brandOf(model), pid: p.id, handle: p.handle, title: p.title,
               vid: v.id, price: Number(v.price), cmp: Number(v.compare_at_price) || 0,
               imgs: (p.images || []).map(function (x) { return x.src; }).slice(0, 6) };
