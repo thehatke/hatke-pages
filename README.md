@@ -37,6 +37,7 @@ The repo must stay **public** for jsDelivr to serve it.
 | `launch-dates.js` | Launch-date table for New badges (loaded alongside `models-page.js`) |
 | `buy-bundle.js` | `/pages/buy-2-cases`, `/pages/buy-3-cases`, `/pages/buy-4-cases` |
 | `hub-page.js` | `/pages/earpods-cover` and other category hubs |
+| `profession/hatke-profession-v1.js` + `profession/prof-*.webp` | `/pages/profession-cases` (profession MB cases, theme chat 28 Dec 2026; config in the page body `#hkProfCfg`; served from Shopify Files) |
 
 ## Config
 
