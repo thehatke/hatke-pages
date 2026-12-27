@@ -43,3 +43,5 @@ The repo must stay **public** for jsDelivr to serve it.
 
 Each page sets `window.HM_CONFIG` (or `B3_CONFIG` / `HUB_CONFIG`) before
 loading the script. See the header comment in each file.
+
+- `profession/hatke-profession-v2.js` + `profession/page-body-v2.html` - /pages/profession-cases (v2, 28 Dec 2026): brand pills + phone chips + search, close-up photo, gift wording with `&a=gift`, details from the listing, share. v1 kept for rollback.
