@@ -43,7 +43,8 @@
     if (LOADING[k]) return LOADING[k];
     var out = {};
     function page(n) {
-      return fetch('/collections/profession-' + k + '/products.json?limit=250&page=' + n, { credentials: 'same-origin' })
+      var src = (window.HK_PROF_SRC && window.HK_PROF_SRC[k]) || ('profession-' + k); /* HK_PROF_SRC: test only */
+      return fetch('/collections/' + src + '/products.json?limit=250&page=' + n, { credentials: 'same-origin' })
         .then(function (r) { return r.ok ? r.json() : { products: [] }; })
         .then(function (j) {
           var list = j.products || [];
