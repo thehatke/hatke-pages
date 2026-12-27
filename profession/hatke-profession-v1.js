@@ -206,6 +206,19 @@
     $('hpDone').textContent = 'Thanks! We have noted ' + m + '. We add new phones every week.';
   });
 
+  /* sit just above the site's bottom menu (#HkBottomNav) when it shows */
+  function placeBar() {
+    var nav = document.getElementById('HkBottomNav'), h = 0;
+    if (nav && getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden') {
+      var r = nav.getBoundingClientRect(); if (r.height && r.top < innerHeight) h = Math.max(0, innerHeight - r.top);
+    }
+    $('hpBar').style.bottom = h + 'px';
+    root.style.paddingBottom = (90 + h) + 'px';
+  }
+  var pbTick = false;
+  placeBar(); window.addEventListener('resize', placeBar); setTimeout(placeBar, 1200); setTimeout(placeBar, 4000);
+  window.addEventListener('scroll', function () { if (pbTick) return; pbTick = true; requestAnimationFrame(function () { pbTick = false; placeBar(); }); }, { passive: true });
+
   cards();
   if (st.k) show(st.k);
   /* warm up the other lists when idle, so switching is instant */
