@@ -87,11 +87,12 @@
       (lines ? '<ul class="hp-lines">' + lines + '</ul>' : '') +
     '</section>' +
     '<section class="hp-more"><h2 id="hpMoreH">' + (st.k ? 'Other professions' : 'Pick your profession') + '</h2><div class="hp-cards" id="hpCards"></div></section>' +
-    '<div class="hp-bar" id="hpBar"' + (st.k ? '' : ' hidden') + '><button type="button" id="hpAdd" disabled>Choose your phone</button></div>';
+    '<div class="hp-bar" id="hpBar"' + (st.k ? '' : ' hidden') + '><button type="button" id="hpAdd" class="is-off">Choose your phone</button></div>';
 
   var $ = function (id) { return document.getElementById(id); };
   var gal = $('hpGal'), dots = $('hpDots'), selB = $('hpBrand'), selM = $('hpModel'), note = $('hpNote'), add = $('hpAdd');
   var current = null, viewed = {};
+  function off(t) { add.disabled = false; add.classList.add('is-off'); add.textContent = t; }
 
   function cards() {
     $('hpCards').innerHTML = PROFS.filter(function (p) { return p.k !== st.k; }).map(function (p) {
@@ -124,7 +125,7 @@
     $('hpTag').textContent = p.line || '';
     hero([p.img], p.name + ' printed phone case');
     $('hpPrice').textContent = '';
-    current = null; add.disabled = true; add.textContent = 'Choose your phone';
+    current = null; off('Choose your phone');
     cards(); setUrl();
     load(k).then(function (d) {
       if (st.k !== k) return;
@@ -156,7 +157,7 @@
     selM.innerHTML = '<option value="">Model</option>' + list.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.model) + '</option>'; }).join('');
     selM.disabled = !list.length;
   }
-  selB.addEventListener('change', function () { var d = DATA[st.k] || {}; fillModels(d, selB.value); current = null; add.disabled = true; add.textContent = 'Choose your model'; if (selB.value) selM.focus(); });
+  selB.addEventListener('change', function () { var d = DATA[st.k] || {}; fillModels(d, selB.value); current = null; off(selB.value ? 'Choose your model' : 'Choose your phone'); if (selB.value) selM.focus(); });
   selM.addEventListener('change', function () { var d = DATA[st.k] || {}; if (d[selM.value]) pick(d[selM.value]); });
 
   function pick(x) {
@@ -165,7 +166,7 @@
     var p = BYK[st.k];
     hero(x.imgs.length ? x.imgs.map(function (s) { return img(s, 720); }) : [p.img], x.title);
     $('hpPrice').innerHTML = '<b>' + money(x.price) + '</b>' + (x.cmp > x.price ? ' <s>' + money(x.cmp) + '</s>' : '') + ' \u00B7 for ' + esc(x.model);
-    add.disabled = false; add.textContent = 'Add to cart \u00B7 ' + money(x.price);
+    add.disabled = false; add.classList.remove('is-off'); add.textContent = 'Add to cart \u00B7 ' + money(x.price);
     if (!viewed[x.vid]) {
       viewed[x.vid] = 1;
       try { if (typeof window.fbq === 'function') window.fbq('track', 'ViewContent', { content_ids: [String(x.vid)], content_type: 'product', content_name: x.title, value: x.price, currency: 'INR' }); } catch (e) {}
@@ -174,7 +175,8 @@
   }
 
   add.addEventListener('click', function () {
-    if (!current || add.disabled) { selB.focus(); return; }
+    if (add.disabled) return;
+    if (!current) { $('hpMain').querySelector('.hp-pick').scrollIntoView({ behavior: 'smooth', block: 'center' }); (selB.value && !selM.disabled ? selM : selB).focus(); return; }
     var x = current; add.disabled = true; add.textContent = 'Adding\u2026';
     var attrs = { hk_landing: 'profession-cases', hk_prof: st.k };
     for (var a in ATTRS) attrs[a] = ATTRS[a];

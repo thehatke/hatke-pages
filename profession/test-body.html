@@ -11,17 +11,17 @@
 #hkprof .hp-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #hkprof .hp-gal::-webkit-scrollbar{display:none}
 #hkprof .hp-gal{align-items:center}
-#hkprof .hp-gal img{flex:0 0 100%;width:100%;height:auto;max-height:min(66vh,560px);object-fit:contain;scroll-snap-align:center;display:block}
+#hkprof .hp-gal img{flex:0 0 100%;width:100%;height:auto;max-height:min(46vh,440px);object-fit:contain;scroll-snap-align:center;display:block}
 #hkprof .hp-dots{position:absolute;left:0;right:0;bottom:8px;pointer-events:none;display:flex;justify-content:center;gap:6px}
 #hkprof .hp-dots i{width:6px;height:6px;border-radius:50%;background:#bbb}
 #hkprof .hp-dots i.on{background:#111}
-#hkprof .hp-info{padding:14px 4px 4px}
+#hkprof .hp-info{padding:10px 4px 2px}
 #hkprof .hp-info h1{font-size:22px;line-height:1.25}
 #hkprof .hp-tag{margin:4px 0 0;color:var(--mute);font-size:13px;font-weight:500}
 #hkprof .hp-price{margin:8px 0 0;font-size:15px;font-weight:600}
 #hkprof .hp-price b{font-size:20px}
 #hkprof .hp-price s{color:#999;font-weight:500}
-#hkprof .hp-pick{padding:12px 4px 4px}
+#hkprof .hp-pick{padding:10px 4px 4px}
 #hkprof .hp-lbl{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.01em}
 #hkprof .hp-sel{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
 #hkprof .hp-sel select{width:100%;height:48px;margin:0;border:1.5px solid #111;border-radius:0;background:#fff;padding:0 10px;font:600 15px 'Montserrat',sans-serif;color:#111;-webkit-appearance:menulist;appearance:menulist}
@@ -45,6 +45,7 @@
 #hkprof .hp-bar{position:fixed;left:0;right:0;bottom:0;z-index:997;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 #hkprof .hp-bar button{display:block;width:100%;max-width:560px;margin:0 auto;height:52px;border:0;border-radius:0;background:#111;color:#fff;font:700 16px 'Montserrat',sans-serif;letter-spacing:.02em;cursor:pointer}
 #hkprof .hp-bar button:disabled{background:#9a9a9a;cursor:default}
+#hkprof .hp-bar button.is-off{background:#6b6b6b}
 @media(min-width:768px){#hkprof .hp-cards{grid-template-columns:repeat(5,1fr)}}
 </style>
 <div id="hkprof"><noscript><p>Please turn on JavaScript to choose your phone.</p></noscript></div>
