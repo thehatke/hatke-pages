@@ -1,0 +1,130 @@
+<style>
+.main-content .section-header,.main-content .section-header h1{display:none!important;margin:0!important;padding:0!important}
+#hkprof{--ink:#111;--mute:#666;--line:#e6e6e6;max-width:560px;margin:0 auto;padding:0 0 96px;font-family:'Montserrat',sans-serif;color:var(--ink)}
+#hkprof *{box-sizing:border-box}
+#hkprof [hidden]{display:none!important}
+#hkprof h1,#hkprof h2{font-family:'Poppins',sans-serif;font-weight:600;margin:0}
+#hkprof .hp-intro{text-align:center;padding:8px 4px 10px}
+#hkprof .hp-intro h1{font-size:clamp(22px,6vw,30px);line-height:1.2}
+#hkprof .hp-intro p{margin:6px auto 0;max-width:40ch;color:var(--mute);font-size:13px;font-weight:500;line-height:1.5}
+#hkprof .hp-hero{position:relative;background:#f4f3f1}
+#hkprof .hp-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#hkprof .hp-gal::-webkit-scrollbar{display:none}
+#hkprof .hp-gal{height:min(44vh,420px);overscroll-behavior-x:contain;transition:opacity .15s;-webkit-overflow-scrolling:touch}
+#hkprof .hp-gal img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;display:block}
+#hkprof .hp-dots{position:absolute;left:0;right:0;bottom:8px;pointer-events:none;display:flex;justify-content:center;gap:6px}
+#hkprof .hp-dots i{width:6px;height:6px;border-radius:50%;background:#bbb}
+#hkprof .hp-dots i.on{background:#111}
+#hkprof .hp-info{padding:10px 4px 2px}
+#hkprof .hp-info h1{font-size:22px;line-height:1.25}
+#hkprof .hp-tag{margin:4px 0 0;color:var(--mute);font-size:13px;font-weight:500}
+#hkprof .hp-price{margin:8px 0 0;font-size:15px;font-weight:600}
+#hkprof .hp-price b{font-size:20px}
+#hkprof .hp-price s{color:#999;font-weight:500}
+#hkprof .hp-pick{padding:10px 4px 4px}
+#hkprof .hp-lbl{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.01em}
+#hkprof .hp-sel{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+#hkprof .hp-sel select{width:100%;height:48px;margin:0;border:1.5px solid #111;border-radius:0;background:#fff;padding:0 10px;font:600 15px 'Montserrat',sans-serif;color:#111;-webkit-appearance:menulist;appearance:menulist}
+#hkprof .hp-sel select:disabled{border-color:#ccc;color:#aaa}
+#hkprof .hp-note{margin:10px 0 0;padding:10px 12px;background:#fff5e6;font-size:13px;font-weight:600;line-height:1.45}
+#hkprof .hp-req{margin-top:10px}
+#hkprof .hp-req>button{background:none;border:0;padding:4px 0;margin:0;font:600 13px 'Montserrat',sans-serif;color:#111;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#hkprof .hp-req form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+#hkprof .hp-req input{height:46px;margin:0;border:1.5px solid #111;border-radius:0;padding:0 12px;font:600 15px 'Montserrat',sans-serif;width:100%}
+#hkprof .hp-req form button{height:46px;margin:0;border:0;border-radius:0;background:#111;color:#fff;font:700 14px 'Montserrat',sans-serif;padding:0 16px}
+#hkprof .hp-done{margin:8px 0 0;padding:10px 12px;background:#eaf6ef;color:#0a7c3e;font-size:13px;font-weight:600}
+#hkprof .hp-lines{list-style:none;margin:16px 4px 0;padding:12px 0 0;border-top:1px solid var(--line)}
+#hkprof .hp-lines li{position:relative;padding:5px 0 5px 22px;font-size:13px;font-weight:600;line-height:1.4}
+#hkprof .hp-lines li:before{content:"\2713";position:absolute;left:2px;top:5px;color:#0a7c3e;font-weight:700}
+#hkprof .hp-more{padding:26px 4px 0}
+#hkprof .hp-more h2{font-size:17px;margin-bottom:12px}
+#hkprof .hp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#hkprof .hp-card{display:block;text-decoration:none;color:#111;text-align:center}
+#hkprof .hp-card img{display:block;width:100%;height:auto;background:#f4f3f1}
+#hkprof .hp-card span{display:block;margin-top:6px;font-size:13px;font-weight:700}
+#hkprof .hp-bar{position:fixed;left:0;right:0;bottom:0;z-index:997;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#hkprof .hp-bar button{display:block;width:100%;max-width:560px;margin:0 auto;height:52px;border:0;border-radius:0;background:#111;color:#fff;font:700 16px 'Montserrat',sans-serif;letter-spacing:.02em;cursor:pointer}
+#hkprof .hp-bar button:disabled{background:#9a9a9a;cursor:default}
+#hkprof .hp-bar button.is-off{background:#6b6b6b}
+@media(min-width:768px){#hkprof .hp-cards{grid-template-columns:repeat(5,1fr)}}
+#hkprof button,#hkprof a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#hkprof .hp-hint{position:absolute;right:8px;bottom:22px;background:rgba(17,17,17,.78);color:#fff;font-size:11px;font-weight:700;padding:5px 9px;border-radius:20px;pointer-events:none}
+#hkprof .hp-price i{font-style:normal;color:#0a7c3e;font-size:13px;font-weight:700}
+#hkprof .hp-sk{display:inline-block;height:22px;background:linear-gradient(90deg,#eee,#f7f7f7,#eee);background-size:200% 100%;animation:hpsk 1.1s linear infinite;vertical-align:middle}
+@keyframes hpsk{to{background-position:-200% 0}}
+#hkprof .hp-lbl b{font-weight:700}
+#hkprof .hp-pick{scroll-margin-top:80px}
+#hkprof .hp-pick.nudge .hp-brands button{animation:hpn .5s 2}
+@keyframes hpn{50%{border-color:#111;background:#fff5e6}}
+#hkprof #hpQ{width:100%;height:44px;margin:0 0 8px;border:1.5px solid #111;border-radius:0;padding:0 12px;font:600 15px 'Montserrat',sans-serif;background:#fff;-webkit-appearance:none;appearance:none}
+#hkprof .hp-brands{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin:0 -4px;padding-left:4px;padding-right:4px}
+#hkprof .hp-brands::-webkit-scrollbar{display:none}
+#hkprof .hp-brands button{flex:0 0 auto;min-height:42px;padding:0 16px;margin:0;border:1.5px solid #cfcfcf;border-radius:22px;background:#fff;color:#111;font:700 14px 'Montserrat',sans-serif;transition:background .12s,border-color .12s,color .12s}
+#hkprof .hp-brands button.on{background:#111;border-color:#111;color:#fff}
+#hkprof .hp-brands:empty{min-height:52px;background:linear-gradient(90deg,#f1f1f1 0 22%,#fff 22% 25%,#f1f1f1 25% 50%,#fff 50% 53%,#f1f1f1 53% 76%,#fff 76%);background-size:100% 42px;background-repeat:no-repeat}
+#hkprof .hp-models{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:232px;overflow-y:auto}
+#hkprof .hp-models button{min-height:44px;margin:0;padding:6px 10px;border:1.5px solid #cfcfcf;border-radius:0;background:#fff;color:#111;font:600 14px/1.2 'Montserrat',sans-serif;text-align:center;transition:background .12s,border-color .12s}
+#hkprof .hp-models button.on{border-color:#111;background:#111;color:#fff}
+#hkprof .hp-none{grid-column:1/-1;margin:2px 0;color:var(--mute);font-size:13px;font-weight:600}
+#hkprof .hp-faq{margin:14px 4px 0;border-top:1px solid var(--line)}
+#hkprof .hp-faq details{border-bottom:1px solid var(--line)}
+#hkprof .hp-faq summary{list-style:none;cursor:pointer;padding:13px 24px 13px 0;font-size:14px;font-weight:700;position:relative}
+#hkprof .hp-faq summary::-webkit-details-marker{display:none}
+#hkprof .hp-faq summary:after{content:"+";position:absolute;right:4px;top:10px;font-size:20px;font-weight:500}
+#hkprof .hp-faq details[open] summary:after{content:"\2212"}
+#hkprof .hp-faq details>div,#hkprof .hp-faq details>p{margin:0;padding:0 0 13px;font-size:13px;font-weight:500;line-height:1.55;color:#333}
+#hkprof .hp-faq ul{margin:0 0 0 18px;padding:0}
+#hkprof .hp-share{display:inline-block;margin:14px 4px 0;font-size:13px;font-weight:700;color:#111;text-decoration:underline;text-underline-offset:3px}
+#hkprof .hp-card em{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--mute)}
+#hkprof .hp-card img{transition:transform .15s}
+#hkprof .hp-card:active img{transform:scale(.97)}
+#hkprof .hp-bar{display:flex;align-items:center;gap:10px;justify-content:center}
+#hkprof .hp-bar img{width:40px;height:52px;object-fit:cover;flex:0 0 40px;background:#f4f3f1}
+#hkprof .hp-bartxt{flex:1 1 auto;min-width:0;max-width:230px;line-height:1.25}
+#hkprof .hp-bartxt b{display:block;font-size:16px}
+#hkprof .hp-bartxt s{color:#999;font-weight:500;font-size:13px}
+#hkprof .hp-bartxt span{display:block;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hkprof .hp-bar button{flex:0 0 auto;width:auto;min-width:150px;max-width:none;margin:0;padding:0 18px;transition:background .15s,transform .1s}
+#hkprof .hp-bar button:active{transform:scale(.97)}
+#hkprof .hp-bar button.is-done{background:#0a7c3e}
+#hkprof .hp-bar button.pop{animation:hpp .35s}
+@keyframes hpp{40%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#hkprof *{animation:none!important;transition:none!important}}
+</style>
+<div id="hkprof">
+<div class="hp-intro" id="hpIntro" hidden><h1>Cases for your profession</h1><p>Printed metal-back cases for the work you love. Pick your profession, then your phone.</p></div>
+<section class="hp-main" id="hpMain" hidden>
+<div class="hp-hero"><div class="hp-gal" id="hpGal"></div><div class="hp-dots" id="hpDots"></div><span class="hp-hint" id="hpHint" hidden>Swipe for close-up &rsaquo;</span></div>
+<div class="hp-info"><h1 id="hpName"></h1><p class="hp-tag" id="hpTag"></p><p class="hp-price" id="hpPrice"></p></div>
+<div class="hp-pick" id="hpPick"><p class="hp-lbl" id="hpLbl">Choose your phone</p>
+<input id="hpQ" type="search" placeholder="Search your phone, e.g. S24" autocomplete="off" aria-label="Search your phone" hidden>
+<div class="hp-brands" id="hpBrands"></div><div class="hp-models" id="hpModels"></div>
+<p class="hp-note" id="hpNote" hidden></p>
+<div class="hp-req"><button type="button" id="hpAsk">Phone not listed? Tell us &rsaquo;</button>
+<form id="hpForm" hidden><input id="hpM" type="text" maxlength="60" required autocomplete="off" placeholder="Your phone model, e.g. Poco X8 Pro" aria-label="Your phone model"><button type="submit">Request</button></form>
+<p class="hp-done" id="hpDone" hidden></p></div></div>
+<ul class="hp-lines"><li>Cash on delivery available</li><li>Extra 10% off when you pay online</li><li>Ships in 24-48 hours, delivered in 5-7 working days</li></ul>
+<div class="hp-faq">
+<details id="hpDet" hidden><summary>About this case</summary><div id="hpDetB"></div></details>
+<details><summary>Is it real metal, cloth or leather?</summary><p>No. It is a high-quality printed design on our metal-back (MB) phone case. What you see on the back is a print, not real parts.</p></details>
+<details><summary>When will I get it?</summary><p>We ship in 24-48 hours. Most orders arrive in 5-7 working days.</p></details>
+<details><summary>What if I get the wrong product?</summary><p>Email care@thehatke.com within 2 days of delivery and we will sort it out.</p></details>
+</div>
+<a href="#" class="hp-share" id="hpShare">Gifting it? Share this case on WhatsApp &rsaquo;</a>
+</section>
+<section class="hp-more"><h2 id="hpMoreH">Pick your profession</h2><div class="hp-cards" id="hpCards"></div></section>
+<div class="hp-bar" id="hpBar" hidden><img id="hpBarImg" alt="" width="40" height="52"><div class="hp-bartxt" id="hpBarTxt"></div><button type="button" id="hpAdd" class="is-off">Choose your phone</button></div>
+</div>
+<script type="application/json" id="hkProfCfg">{"profs": [{"k": "engineer", "name": "Engineer", "on": true, "line": "Runs on chai + deadlines. Printed design.", "gift": "A gift for the engineer at home. Printed design.", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-engineer.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-engineer-zoom.webp"}, {"k": "ca", "name": "CA", "on": true, "line": "The entry that always balances. Printed design.", "gift": "A gift for a new CA. Printed design.", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-ca.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-ca-zoom.webp"}, {"k": "doctor", "name": "Doctor", "on": true, "line": "For the ones who are always on call. Printed design.", "gift": "A small thank-you for the doctor in your life. Printed design.", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-doctor.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-doctor-zoom.webp"}, {"k": "lawyer", "name": "Lawyer", "on": true, "line": "Case closed. Phone covered. Printed design.", "gift": "A gift for your favourite lawyer. Printed design.", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-lawyer.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-lawyer-zoom.webp"}, {"k": "pilot", "name": "Pilot", "on": true, "line": "Cleared for take-off. Printed design.", "gift": "A gift for the pilot in your life. Printed design.", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-pilot.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-pilot-zoom.webp"}, {"k": "chef", "name": "Chef", "on": true, "line": "Made from scratch, every day. Printed design.", "gift": "A gift for the chef at home. Printed design.", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-chef.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-chef-zoom.webp"}, {"k": "govt", "name": "Government", "on": false, "line": "Desh ki seva, har din. Printed design.", "gift": "", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-govt.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-govt-zoom.webp"}, {"k": "fauji", "name": "Fauji", "on": false, "line": "For the ones in olive green. Printed design.", "gift": "", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-fauji.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-fauji-zoom.webp"}, {"k": "khaki", "name": "Khaki", "on": false, "line": "For the ones in khaki. Printed design.", "gift": "", "img": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-khaki.webp", "zoom": "https://cdn.shopify.com/s/files/1/0055/3074/6951/files/prof-khaki-zoom.webp"}]}</script>
+<script>
+(function(){try{var c=JSON.parse(document.getElementById('hkProfCfg').textContent),q=new URLSearchParams(location.search),k=(q.get('p')||'').toLowerCase(),g=(q.get('a')||'').toLowerCase()==='gift',p=null,i;
+for(i=0;i<c.profs.length;i++)if(c.profs[i].on&&c.profs[i].k===k)p=c.profs[i];
+window.HKP={cfg:c,pre:{}};var E=function(x){return document.getElementById(x)};
+if(!p){E('hpIntro').hidden=false;return}
+E('hpMain').hidden=false;E('hpBar').hidden=false;E('hpName').textContent=p.name+' phone case';E('hpTag').textContent=(g&&p.gift)||p.line;
+E('hpGal').innerHTML='<img src="'+p.img+'?width=560" alt="'+p.name+' printed phone case" fetchpriority="high" decoding="async">';
+var s=(window.HK_PROF_SRC&&window.HK_PROF_SRC[k])||('profession-'+k);
+window.HKP.pre[k]=fetch('/collections/'+s+'/products.json?limit=250&page=1',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+}catch(e){}})();
+</script>
+<script src="https://cdn.shopify.com/s/files/1/0055/3074/6951/files/hatke-profession-v2.js" defer></script>
