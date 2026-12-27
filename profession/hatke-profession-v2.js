@@ -95,8 +95,10 @@
     if (key === heroKey) return; heroKey = key;
     var first = new Image();
     var paint = function () {
+      if (heroKey !== key) return;
       gal.style.opacity = '0';
       setTimeout(function () {
+        if (heroKey !== key) { gal.style.opacity = '1'; return; }
         gal.innerHTML = list.map(function (s, i) {
           return '<img src="' + esc(s) + '" alt="' + esc(alt) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
         }).join('');
