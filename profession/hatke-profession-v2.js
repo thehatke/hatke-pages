@@ -131,9 +131,9 @@
   /* ---------- other professions ---------- */
   function cards() {
     $('hpCards').innerHTML = PROFS.filter(function (p) { return p.k !== st.k; }).map(function (p) {
-      var d = DATA[p.k], m = d ? minPrice(d) : 0, has = !st.phone || !d || !!d[st.phone];
+      var d = DATA[p.k], m = d ? minPrice(d) : 0, has = !st.phone || !d || !!d[st.phone], mine = st.phone && d && d[st.phone];
       return '<a class="hp-card" href="?p=' + p.k + '" data-k="' + p.k + '"><img src="' + esc(sized(p.img, 240)) + '" alt="' + esc(p.name) + ' printed phone case" loading="lazy" width="240" height="490">' +
-        '<span>' + esc(p.name) + '</span>' + (m ? '<em>' + (has ? money(m) : 'Other phones') + '</em>' : '') + '</a>';
+        '<span>' + esc(p.name) + '</span>' + (m ? '<em>' + (mine ? money(mine.price) : has ? 'From ' + money(m) : 'Other phones') + '</em>' : '') + '</a>';
     }).join('');
     $('hpMoreH').textContent = st.k ? 'More professions' : 'Pick your profession';
   }
