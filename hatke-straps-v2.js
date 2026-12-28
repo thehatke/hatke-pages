@@ -1,7 +1,7 @@
 /* The Hatke — watch strap finder (v3, 14 Dec 2026).
    Lives on Shopify Files; mounted by /pages/straps with <div id="hatke-straps-root"></div>.
    Data: the store's own /collections/watch-straps/products.json. Products are tagged
-     strap-fit:apple | 19mm | 20mm | 22mm | mi-band | fitbit-air | redmi-watch-move
+     strap-fit:apple | 19mm | 20mm | 22mm | mi-band | fitbit-air | redmi-watch-move | samsung-watch-ultra
      strap-style:<style>   (optional; derived from the title when missing)
    Apple straps carry Size variants "38/40/41mm" and "42/44/45/46/49mm".
    Order = popularity: the collection's own order when window.HK_STRAPS_RANKED is true,
@@ -22,8 +22,8 @@
     { n: "SE, Series 4, 5, 6", s: [[40, SMALL], [44, BIG]] },
     { n: "Series 1, 2, 3", s: [[38, SMALL], [42, BIG]] }
   ];
-  var MODELS = { "fitbit-air": "Google Fitbit Air", "redmi-watch-move": "Redmi Watch Move", "mi-band": "Mi Band 5 / 6" };
-  var MODEL_KEYS = { "fitbit-air": "google fitbit air", "redmi-watch-move": "xiaomi redmi watch move", "mi-band": "xiaomi mi band 5 6 miband" };
+  var MODELS = { "fitbit-air": "Google Fitbit Air", "samsung-watch-ultra": "Samsung Galaxy Watch Ultra", "redmi-watch-move": "Redmi Watch Move", "mi-band": "Mi Band 5 / 6" };
+  var MODEL_KEYS = { "fitbit-air": "google fitbit air", "samsung-watch-ultra": "samsung galaxy watch ultra 7 watch7 47mm 47", "redmi-watch-move": "xiaomi redmi watch move", "mi-band": "xiaomi mi band 5 6 miband" };
   var WIDTHS = ["19mm", "20mm", "22mm"];
   // Watch -> strap width. Only widths we have verified; anything else: measure.
   var LUGS = [
@@ -45,6 +45,8 @@
     apple: { bg: "#f3e3e8", h: "dark-cherry-unity-braided-solo-loop-strap-for-apple-watch" },
     "fitbit-air": { bg: "#e9e6f5", h: "rainbow-strap-for-google-fitbit-air" },
     samsung: { bg: "#e3eaee", h: "green-silicone-strap-for-smart-watch-20mm" },
+    // Galaxy Watch Ultra / "Watch 7 Ultra" 47mm has its own strap connector (Pankaj, 28 Dec 2026)
+    "samsung-watch-ultra": { bg: "#efe7dc", h: "ocean-grey-sweat-prood-adjustable-strap-samsung-watch-7-ultra" },
     "redmi-watch-move": { bg: "#e8ecdd", h: "black-plain-silicone-strap-buckle-for-redmi-watch-move" },
     "mi-band": { bg: "#dee8f5", h: "dark-blue-silicone-strap-for-mi-band-5" },
     other: { bg: "#f6e3de", h: "red-silicone-steel-buckle-strap-for-smart-watch-22mm" }
@@ -74,7 +76,7 @@
     if (!fit) return null;
     return {
       h: p.handle, idx: i, fit: fit, full: p.title, style: styleOf(p.title, tags), sold: Number(p.sold) || 0,
-      t: p.title.replace(/ for (Apple Watch|Smart Watch \(\d+mm\)|Mi Band \d?|Google Fitbit Air|Redmi Watch Move)$/i, ""),
+      t: p.title.replace(/ for (Apple Watch|Smart Watch \(\d+mm\)|Mi Band \d?|Google Fitbit Air|Redmi Watch Move)$/i, "").replace(/\s+-\s+Samsung (Galaxy )?Watch( 7)? Ultra$/i, ""),
       img: p.images && p.images[0] ? (p.images[0].src || p.images[0]) : "",
       v: (p.variants || []).map(function (v) {
         return { id: v.id, size: v.option1 || v.title, price: Number(v.price) || 0, cmp: Number(v.compare_at_price) || 0, ok: v.available !== false, sold: v.sold == null ? null : Number(v.sold) || 0 };
@@ -260,7 +262,7 @@
       if (sn) h += '<button class="saved"' + attrs(s) + '><span><small>Your watch</small><b>' + esc(watchName(s)) + '</b></span><span class="go">See ' + plural(sn, "strap", "straps") + "</span></button>";
     }
     var apple = listFor("apple", null), fb = listFor("fitbit-air", null), w20 = listFor("20mm", null), w22 = listFor("22mm", null), w19 = listFor("19mm", null);
-    var rm = listFor("redmi-watch-move", null), mi = listFor("mi-band", null);
+    var rm = listFor("redmi-watch-move", null), mi = listFor("mi-band", null), wu = listFor("samsung-watch-ultra", null);
     var tiles = "";
     function kinds(l) { return stylesOf(l).slice(0, 3).map(function (x) { return tc(x.s); }).join(", "); }
     // Banner tile: the chosen white-background photo blends into the tile colour; if that
@@ -274,6 +276,7 @@
     tile("apple", "Apple Watch", "Series 1 to 11, SE and Ultra", apple, true, true);
     tile("fitbit-air", "Google Fitbit Air", kinds(fb), fb, true, true);
     tile("samsung", "Samsung Galaxy Watch", "Watch 4 to 7, FE, Active", w20.concat(w22), false, false);
+    tile("samsung-watch-ultra", "Galaxy Watch Ultra", "Watch 7 Ultra, 47mm", wu, false, false);
     tile("redmi-watch-move", "Redmi Watch Move", plural(rm.length, "strap", "straps"), rm, false, false);
     tile("other", "Other watches", "Amazfit and more, by strap width", w22.concat(w20, w19), false, false);
     h += "<h2>Pick your watch</h2><div class=\"tiles\">" + tiles + "</div>";
@@ -313,7 +316,7 @@
     }).join("");
   }
   function brand() {
-    return back() + '<h2 class="q">Which Galaxy Watch do you have?</h2><div class="rows">' + lugRows("Samsung") + "</div>" +
+    return back() + '<h2 class="q">Which Galaxy Watch do you have?</h2><div class="rows">' + (listFor("samsung-watch-ultra", null).length ? '<button class="row" data-fit="samsung-watch-ultra"><span>Galaxy Watch Ultra (Watch 7 Ultra)</span><em>47mm</em></button>' : "") + lugRows("Samsung") + "</div>" +
       '<p class="hint after">Not on this list? Measure the gap where the strap joins the watch, then <button class="lnk" data-fit="other">pick by strap width</button>.</p>';
   }
   function widths() {
