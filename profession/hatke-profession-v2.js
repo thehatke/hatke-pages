@@ -235,6 +235,9 @@
   }
 
   function pick(x, auto) {
+    var wk = 'hk_prof_went_' + st.k + '_' + x.key, went = false;
+    try { went = !!sessionStorage.getItem(wk); } catch (e) {}
+    var leave = !auto || !went;
     var nb = st.brand !== x.brand; current = x; st.phone = x.key; st.brand = x.brand; note.hidden = true;
     if (nb && !st.q) models(DATA[st.k] || {});
     syncBrand();
@@ -246,7 +249,7 @@
     var offp = x.cmp > x.price ? Math.round((1 - x.price / x.cmp) * 100) : 0;
     $('hpPrice').innerHTML = '<b>' + money(x.price) + '</b>' + (offp ? ' <s>' + money(x.cmp) + '</s> <i>' + offp + '% off</i>' : '');
     $('hpLbl').innerHTML = 'Your phone: <b>' + esc(x.model) + '</b> \u2713';
-    add.disabled = false; add.classList.remove('is-off', 'is-done'); add.textContent = 'Add to cart'; $('hpBar').classList.remove('pre');
+    add.disabled = false; add.classList.remove('is-off', 'is-done'); add.textContent = 'View this case'; $('hpBar').classList.remove('pre');
     barImg.src = sized(x.imgs[0] || p.img, 96);
     barTxt.innerHTML = '<b>' + money(x.price) + (offp ? ' <s>' + money(x.cmp) + '</s>' : '') + '</b><span>' + esc(p.name) + ' \u00B7 ' + esc(x.model) + '</span>';
     var det = clean(x.html); $('hpDet').hidden = !det; $('hpDetB').innerHTML = det;
@@ -254,33 +257,40 @@
     cards();
     if (!viewed[x.vid]) {
       viewed[x.vid] = 1;
-      try { if (typeof window.fbq === 'function') window.fbq('track', 'ViewContent', { content_ids: [String(x.vid)], content_type: 'product', content_name: x.title, value: x.price, currency: 'INR' }); } catch (e) {}
+      if (!leave) try { if (typeof window.fbq === 'function') window.fbq('track', 'ViewContent', { content_ids: [String(x.vid)], content_type: 'product', content_name: x.title, value: x.price, currency: 'INR' }); } catch (e) {}
       track('view_item', { currency: 'INR', value: x.price, items: [{ item_id: 'shopify_IN_' + x.pid + '_' + x.vid, item_name: x.title, price: x.price, item_category: 'Profession case', item_variant: x.model }] });
       track('prof_phone', { profession: st.k, phone: x.model, auto: auto ? 1 : 0 });
     }
+    if (leave) go(x);
   }
+
+  /* Mihir 29 Dec: once the design and the phone are known, open the real listing (product page).
+     Link parameters go along in the URL and are saved on the cart first, so the order keeps them. */
+  var going = false;
+  function go(x) {
+    if (going) return; going = true;
+    try { sessionStorage.setItem('hk_prof_went_' + st.k + '_' + x.key, '1'); } catch (e) {}
+    add.disabled = true; add.textContent = 'Opening\u2026';
+    var attrs = { hk_landing: 'profession-cases', hk_prof: st.k + (GIFT ? '-gift' : '') }, qs = [];
+    for (var a in ATTRS) { attrs[a] = ATTRS[a]; qs.push(encodeURIComponent(a) + '=' + encodeURIComponent(ATTRS[a])); }
+    track('prof_open_listing', { profession: st.k, phone: x.model, item_id: String(x.vid) });
+    var dest = '/products/' + x.handle + (qs.length ? '?' + qs.join('&') : ''), done = false;
+    function nav() { if (done) return; done = true; location.href = dest; }
+    try {
+      fetch('/cart/update.js', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ attributes: attrs }) }).then(nav, nav);
+    } catch (e) {}
+    setTimeout(nav, 700);
+  }
+  /* back from the listing: the page is usable again */
+  window.addEventListener('pageshow', function () { going = false; if (current) { add.disabled = false; add.textContent = 'View this case'; } });
 
   add.addEventListener('click', function () {
     if (add.disabled) return;
-    if (add.classList.contains('is-done')) { openCart(); return; }
     if (!current) {
       $('hpPick').scrollIntoView({ behavior: 'smooth', block: 'center' });
       $('hpPick').classList.remove('nudge'); void $('hpPick').offsetWidth; $('hpPick').classList.add('nudge'); return;
     }
-    var x = current; add.disabled = true; add.textContent = 'Adding\u2026';
-    var attrs = { hk_landing: 'profession-cases', hk_prof: st.k + (GIFT ? '-gift' : '') };
-    for (var a in ATTRS) attrs[a] = ATTRS[a];
-    fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ items: [{ id: x.vid, quantity: 1 }] }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.description || j.message || 'http ' + r.status); return j; }); })
-      .then(function () {
-        fetch('/cart/update.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ attributes: attrs }) }).catch(function () {});
-        track('prof_add_to_cart', { item_id: String(x.vid), value: x.price, currency: 'INR', profession: st.k, phone: x.model });
-        try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
-        add.disabled = false; add.classList.add('is-done'); add.textContent = 'Added \u2713 View cart';
-        openCart();
-      })
-      .catch(function (e) { add.disabled = false; add.textContent = 'Try again'; note.hidden = false; note.textContent = 'Could not add to cart: ' + (e && e.message || 'please try again') + '.'; });
+    go(current);
   });
   function openCart() { try { if (window.HKCart && typeof window.HKCart.open === 'function') window.HKCart.open(); else if (typeof window.srShowMiniCartDrawer === 'function') window.srShowMiniCartDrawer(); else location.href = '/cart'; } catch (e) { location.href = '/cart'; } }
 
