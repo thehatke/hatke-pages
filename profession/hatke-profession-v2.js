@@ -84,6 +84,8 @@
     LOADING[k] = page(1).catch(function () {}).then(function () { DATA[k] = out; return out; });
     return LOADING[k];
   }
+  /* the price most phones have (a single cheaper phone must not set the headline price) */
+  function usual(d) { var c = {}, best = null, n = 0, k, key; for (key in d) { k = d[key].price + '|' + d[key].cmp; c[k] = (c[k] || 0) + 1; if (c[k] > n) { n = c[k]; best = d[key]; } } return best; }
   function minPrice(d) { var m = 0; for (var key in d) if (!m || d[key].price < m) m = d[key].price; return m; }
 
   var gal = $('hpGal'), dots = $('hpDots'), brandsEl = $('hpBrands'), modelsEl = $('hpModels'), qEl = $('hpQ'),
@@ -134,7 +136,7 @@
     $('hpCards').innerHTML = PROFS.filter(function (p) { return p.k !== st.k; }).map(function (p) {
       var d = DATA[p.k], m = d ? minPrice(d) : 0, has = !st.phone || !d || !!d[st.phone], mine = st.phone && d && d[st.phone];
       return '<a class="hp-card" href="?p=' + p.k + '" data-k="' + p.k + '"><img src="' + esc(sized(p.img, 240)) + '" alt="' + esc(p.name) + ' printed phone case" loading="lazy" width="240" height="490">' +
-        '<span>' + esc(p.name) + '</span>' + (m ? '<em>' + (mine ? money(mine.price) : has ? 'From ' + money(m) : 'Other phones') + '</em>' : '') + '</a>';
+        '<span>' + esc(p.name) + '</span>' + (m ? '<em>' + (mine ? money(mine.price) : has ? money((usual(d) || {}).price || m) : 'Other phones') + '</em>' : '') + '</a>';
     }).join('');
     $('hpMoreH').textContent = st.k ? 'More professions' : 'Pick your profession';
   }
@@ -157,7 +159,8 @@
     load(k).then(function (d) {
       if (st.k !== k) return;
       var m = minPrice(d);
-      $('hpPrice').innerHTML = m ? 'From <b>' + money(m) + '</b>' : '';
+      var u = usual(d);
+      $('hpPrice').innerHTML = u ? '<b>' + money(u.price) + '</b>' + (u.cmp > u.price ? ' <s>' + money(u.cmp) + '</s> <i>' + Math.round((1 - u.price / u.cmp) * 100) + '% off</i>' : '') : '';
       picker(d); cards();
     });
   }
