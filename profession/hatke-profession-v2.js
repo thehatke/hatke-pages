@@ -92,6 +92,7 @@
 
   /* ---------- hero ---------- */
   function hero(list, alt, key) {
+    if (gal.parentNode.hidden) return; /* Mihir 29 Dec: no design picture above the phone picker */
     if (key === heroKey) return; heroKey = key;
     var first = new Image();
     var paint = function () {
@@ -146,8 +147,8 @@
     $('hpTag').textContent = (GIFT && p.gift) || p.line || '';
     if (!quiet || !gal.children.length) hero([sized(p.img, 560)].concat(p.zoom ? [sized(p.zoom, 720)] : []), p.name + ' printed phone case', 'p:' + k);
     else { heroKey = 'p:' + k;
-      if (p.zoom && gal.children.length === 1) { gal.insertAdjacentHTML('beforeend', '<img src="' + esc(sized(p.zoom, 720)) + '" alt="' + esc(p.name) + ' printed phone case close-up" loading="lazy" decoding="async">'); dots.innerHTML = '<i class="on"></i><i></i>'; } }
-    if (hint) hint.hidden = swiped || !p.zoom;
+      if (p.zoom && gal.children.length === 1 && !gal.parentNode.hidden) { gal.insertAdjacentHTML('beforeend', '<img src="' + esc(sized(p.zoom, 720)) + '" alt="' + esc(p.name) + ' printed phone case close-up" loading="lazy" decoding="async">'); dots.innerHTML = '<i class="on"></i><i></i>'; } }
+    if (hint) hint.hidden = swiped || !p.zoom || gal.parentNode.hidden;
     $('hpPrice').innerHTML = '<span class="hp-sk" style="width:120px"></span>';
     current = null; off('Choose your phone'); barImg.src = sized(p.img, 96); barTxt.innerHTML = '<b>' + esc(p.name) + ' case</b><span>Choose your phone</span>';
     $('hpDet').hidden = true;
